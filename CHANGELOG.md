@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Audit:** `exec audit_github --fix` can now open a pull request to fix a failing rule instead of only reporting it. Fixing works by cloning the repository into a scratch directory, re-running the relevant feature's `init` generator there, and committing whatever it wrote/changed onto a `way-of-working/fix/*` branch (re-running the fix is safe — an existing open pull request is left alone rather than duplicated). Inclusive Language is the first rule wired up this way. Keep a Changelog can only be fixed when run against a local checkout of the repository being audited (even under `--all`, since that may include the repo you're sitting in), because generating its content needs the repository's full git history, not just its files — otherwise the rule's error tells you to run `way_of_working init changelog` locally instead.
+
 ## [2.1.0] - 2026-06-08
 
 ### Added

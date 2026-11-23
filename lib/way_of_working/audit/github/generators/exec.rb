@@ -96,19 +96,7 @@ module WayOfWorking
           def run_audit
             @audit_ok = true
             unarchived_repos.each do |repo|
-              @auditor.audit(repo) do |rule|
-                case rule.status
-                when :not_applicable
-                  # Do nothing
-                when :passed
-                  say "  ✅ #{rule.tags.inspect} Passed #{rule.name}"
-                when :failed
-                  say "  ❌ #{rule.tags.inspect} Failed #{rule.name}: #{rule.errors.to_sentence}"
-                  @audit_ok = false
-                else
-                  abort(Rainbow("Unknown response #{rule.status.inspect}").red)
-                end
-              end
+              @auditor.audit(repo) { |rule| report_rule(rule) }
             end
           end
 
@@ -123,6 +111,34 @@ module WayOfWorking
           end
 
           private
+
+          def report_rule(rule)
+            case rule.status
+            when :not_applicable
+              # Do nothing
+            when :passed
+              say "  ✅ #{rule.tags.inspect} Passed #{rule.name}"
+            when :failed
+              say "  ❌ #{rule.tags.inspect} Failed #{rule.name}: #{rule.errors.to_sentence}"
+              @audit_ok = false
+              attempt_fix(rule) if options[:fix]
+            else
+              abort(Rainbow("Unknown response #{rule.status.inspect}").red)
+            end
+          end
+
+          def attempt_fix(rule)
+            case rule.fix!
+            in :skipped | :not_needed | :unsupported
+              # Nothing to report
+            in :pr_already_open
+              say('     ↳ Fix already pending in an open pull request', :yellow)
+            in [:unsupported, reason]
+              say("     ↳ #{reason}", :yellow)
+            in [:pr_opened, url]
+              say("     ↳ Opened pull request: #{url}", :green)
+            end
+          end
 
           def unarchived_repos(&block)
             return to_enum(__method__) unless block_given?

@@ -4,6 +4,7 @@ require 'active_support'
 require 'active_support/core_ext'
 require 'base64'
 require 'octokit'
+require_relative 'fixable'
 require_relative 'registry'
 
 module WayOfWorking
@@ -12,6 +13,8 @@ module WayOfWorking
       module Rules
         # This is the base class for GitHub audit rules
         class Base
+          include Fixable
+
           attr_accessor :errors, :name, :rulesets, :warnings
           attr_reader :fix
 

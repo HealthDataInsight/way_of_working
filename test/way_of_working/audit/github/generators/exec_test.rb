@@ -278,6 +278,79 @@ module WayOfWorking
             assert_equal 'public_with_topic', repositories.first.name
           end
 
+          test 'run_audit calls fix! on a failed rule when the fix option is set' do
+            failing_rule = stub(status: :failed, tags: [:way_of_working], name: 'Some Rule', errors: ['boom'])
+            failing_rule.expects(:fix!).returns(:skipped)
+            mock_repo = stub(name: 'test_repo', archived?: false, description: 'desc', language: 'Ruby', topics: [],
+                             private?: false)
+            mock_auditor = mock
+            mock_auditor.stubs(:repositories).returns([mock_repo])
+            mock_auditor.stubs(:audit).yields(failing_rule)
+            Auditor.stubs(:new).returns(mock_auditor)
+
+            generator = generator_class.new([], { fix: true }, {})
+            generator.instance_variable_set(:@github_token, 'test_token')
+            generator.instance_variable_set(:@github_organisation, 'test_org')
+            generator.prep_audit
+
+            capture(:stdout) { generator.run_audit }
+          end
+
+          test 'run_audit does not call fix! on a failed rule when the fix option is not set' do
+            failing_rule = stub(status: :failed, tags: [:way_of_working], name: 'Some Rule', errors: ['boom'])
+            failing_rule.expects(:fix!).never
+            mock_repo = stub(name: 'test_repo', archived?: false, description: 'desc', language: 'Ruby', topics: [],
+                             private?: false)
+            mock_auditor = mock
+            mock_auditor.stubs(:repositories).returns([mock_repo])
+            mock_auditor.stubs(:audit).yields(failing_rule)
+            Auditor.stubs(:new).returns(mock_auditor)
+
+            generator = generator_class.new([], {}, {})
+            generator.instance_variable_set(:@github_token, 'test_token')
+            generator.instance_variable_set(:@github_organisation, 'test_org')
+            generator.prep_audit
+
+            capture(:stdout) { generator.run_audit }
+          end
+
+          test 'attempt_fix reports nothing for skipped, not_needed or bare unsupported results' do
+            generator = generator_class.new([], {}, {})
+
+            %i[skipped not_needed unsupported].each do |result|
+              rule = stub(fix!: result)
+              output = capture(:stdout) { generator.send(:attempt_fix, rule) }
+              assert_empty output
+            end
+          end
+
+          test 'attempt_fix reports an already-open pull request' do
+            generator = generator_class.new([], {}, {})
+            rule = stub(fix!: :pr_already_open)
+
+            output = capture(:stdout) { generator.send(:attempt_fix, rule) }
+
+            assert_match(/already pending in an open pull request/, output)
+          end
+
+          test 'attempt_fix reports the reason when a rule declines to fix with one' do
+            generator = generator_class.new([], {}, {})
+            rule = stub(fix!: [:unsupported, 'run it locally instead'])
+
+            output = capture(:stdout) { generator.send(:attempt_fix, rule) }
+
+            assert_match(/run it locally instead/, output)
+          end
+
+          test 'attempt_fix reports the opened pull request url' do
+            generator = generator_class.new([], {}, {})
+            rule = stub(fix!: [:pr_opened, 'https://github.com/org/repo/pull/1'])
+
+            output = capture(:stdout) { generator.send(:attempt_fix, rule) }
+
+            assert_match(%r{Opened pull request: https://github.com/org/repo/pull/1}, output)
+          end
+
           test 'combines name, topic and public filters when all are specified' do
             # Mock the auditor
             mock_repo1 = stub(name: 'structured_store', archived?: false, private?: false,
