@@ -1,3 +1,4 @@
+<!-- markdownlint-disable-file MD024 -->
 # Changelog
 
 All notable changes to this project will be documented in this file.
@@ -10,6 +11,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **Audit:** `exec audit_github --fix` can now open a pull request to fix a failing rule instead of only reporting it. Fixing works by cloning the repository into a scratch directory, re-running the relevant feature's `init` generator there, and committing whatever it wrote/changed onto a `way-of-working/fix/*` branch (re-running the fix is safe — an existing open pull request is left alone rather than duplicated). Inclusive Language is the first rule wired up this way. Keep a Changelog can only be fixed when run against a local checkout of the repository being audited (even under `--all`, since that may include the repo you're sitting in), because generating its content needs the repository's full git history, not just its files — otherwise the rule's error tells you to run `way_of_working init changelog` locally instead.
+- **CLI:** added bash and zsh Tab completion of commands and options, including those from plugins. Enable it with `eval "$(way_of_working completion zsh)"` (or `bash`).
+- **GitHub Audit:** added `--rule` and `--tag` to run (and `--fix`) only the named audit rules or rules with a given tag, e.g. `--rule versioning/semver` or `--tag cis_level1`, and `--list-rules` to list the rule IDs and tags. Plugins can give their rules shorter IDs by overriding `Rules::Base.rule_id`.
+- **Config:** added `way_of_working config get`/`set` for persisting values (e.g. the Code of Conduct contact method) in `~/.config/way_of_working/config.yaml`, namespaced by dotted feature keys. `--contact-method` now falls back to the stored value and offers to remember a newly-provided one.
+- **Inclusive Language:** `way_of_working init inclusive_language` now adds its GitHub Actions status badge to the README badge panel (created by `init readme_badge`) when the project has a GitHub remote.
+
+### Changed
+
+- **Code of Conduct:** upgraded Contributor Covenant 2.1 → 3 in place; `code_of_conduct/contributor_covenant` now generates v3 and v2.1 is no longer available. The GitHub audit rule now fails repos still on an older version.
+
+### Fixed
+
+- **Audit:** built-in GitHub audit rules are no longer loaded inside `rescue LoadError`, so a rule that fails to load (e.g. a missing dependency) now raises instead of silently disappearing from the audit. `base64` is now a declared dependency.
+- **CLI:** errors such as an unknown command now exit with status 1 instead of 0, and no longer print a Thor deprecation warning. Scripts that relied on a 0 exit status after an error will now see the failure.
+- **CLI:** every command now starts about 0.2s faster: Octokit and the full set of ActiveSupport core extensions are loaded only when the GitHub audit runs, not whenever `way_of_working` is required.
+- **Gem:** the gemspec homepage now points to the README on GitHub instead of the HDI-specific GitHub Pages site.
+- **CLI:** `--help` now lists the options of generator commands, e.g. `way_of_working exec audit_github --help` shows `--all`, `--fix`, `--name`, `--public` and `--topic`.
+- **Zeitwerk:** eager loading (e.g. a Rails app in production) no longer enables the opt-in built-in features or registers their GitHub audit rules; they now load only when explicitly required.
 
 ## [2.1.0] - 2026-06-08
 

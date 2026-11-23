@@ -6,7 +6,7 @@ module WayOfWorking
   module CodeOfConduct
     # The namespace for this plugin
     module ContributorCovenant
-      # This rule checks for the MegaLinter workflow action and README badge.
+      # This rule checks for a Contributor Covenant code of conduct.
       class GithubAuditRule < ::WayOfWorking::Audit::Github::Rules::Base
         def validate
           @errors << 'No Contributor Covenant code of conduct found' unless code_of_conduct?
@@ -18,7 +18,8 @@ module WayOfWorking
           response = @client.contents(@repo_name, path: 'CODE_OF_CONDUCT.md')
           decoded_content = Base64.decode64(response.content)
 
-          decoded_content.include?('# Contributor Covenant Code of Conduct')
+          # Only v3 is accepted; previous versions (e.g. v2.1, headed "Contributor Covenant Code of Conduct") fail
+          decoded_content.match?(/^# Contributor Covenant 3(\.\d+)* Code of Conduct$/)
         rescue Octokit::NotFound
           false
         end

@@ -2,12 +2,8 @@
 
 require_relative 'contributor_covenant/generators/init'
 
-# If way_of_working-audit-github is used we can add a rule
-begin
-  require 'way_of_working/audit/github/rules/registry'
-  require_relative 'contributor_covenant/github_audit_rule'
-rescue LoadError # rubocop:disable Lint/SuppressedException
-end
+# Register the GitHub audit rule (the registry is bundled with this gem)
+require_relative 'contributor_covenant/github_audit_rule'
 
 module WayOfWorking
   module CodeOfConduct
@@ -23,7 +19,7 @@ module WayOfWorking
                'code_of_conduct --contact-method [CONTACT METHOD]',
                <<~LONGDESC)
                  Description:
-                     This adds the Contributor Covenant v2.1 code of conduct to the project
+                     This adds the Contributor Covenant v3 code of conduct to the project
 
                  Example:
                      way_of_working init code_of_conduct --contact-method "foo@bar.com"

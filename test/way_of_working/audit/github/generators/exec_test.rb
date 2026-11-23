@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'test_helper'
+require 'way_of_working/audit/github'
 
 module WayOfWorking
   module Audit
@@ -53,6 +54,11 @@ module WayOfWorking
             assert_equal false, generator_class.class_options[:fix].default
           end
 
+          test 'audit_github command exposes generator options to help' do
+            assert_equal generator_class.class_options,
+                         WayOfWorking::SubCommands::Exec.commands['audit_github'].options
+          end
+
           test 'generator has name option' do
             assert generator_class.class_options.key?(:name)
             assert_equal :array, generator_class.class_options[:name].type
@@ -60,222 +66,89 @@ module WayOfWorking
           end
 
           test 'prep_audit passes fix option to auditor when false' do
-            # Mock the auditor
-            mock_auditor = mock
-            mock_auditor.stubs(:repositories).returns([])
+            Auditor.expects(:new).with('test_token', 'test_org', false).returns(stub(repositories: []))
 
-            # Expect Auditor to be initialized with fix=false
-            Auditor.expects(:new).with('test_token', 'test_org', false).returns(mock_auditor)
-
-            # Run generator with fix=false (default)
-            generator = generator_class.new([], {}, {})
-            generator.instance_variable_set(:@github_token, 'test_token')
-            generator.instance_variable_set(:@github_organisation, 'test_org')
-            generator.prep_audit
+            build_generator({}).prep_audit
           end
 
           test 'prep_audit passes fix option to auditor when true' do
-            # Mock the auditor
-            mock_auditor = mock
-            mock_auditor.stubs(:repositories).returns([])
+            Auditor.expects(:new).with('test_token', 'test_org', true).returns(stub(repositories: []))
 
-            # Expect Auditor to be initialized with fix=true
-            Auditor.expects(:new).with('test_token', 'test_org', true).returns(mock_auditor)
-
-            # Run generator with fix=true
-            generator = generator_class.new([], { fix: true }, {})
-            generator.instance_variable_set(:@github_token, 'test_token')
-            generator.instance_variable_set(:@github_organisation, 'test_org')
-            generator.prep_audit
+            build_generator(fix: true).prep_audit
           end
 
           test 'filter_all_if_specified filters repositories when all is false' do
-            # Mock the auditor
-            mock_repo1 = stub(name: 'test_repo', archived?: false)
-            mock_repo2 = stub(name: 'other_repo', archived?: false)
-            mock_auditor = mock
-            mock_auditor.stubs(:repositories).returns([mock_repo1, mock_repo2])
-
-            Auditor.stubs(:new).returns(mock_auditor)
-
-            # Run generator with all=false (default)
-            generator = generator_class.new([], {}, {})
-            generator.instance_variable_set(:@github_token, 'test_token')
-            generator.instance_variable_set(:@github_organisation, 'test_org')
-            # Stub the github_organisation_remotes method to return test_repo
+            generator = prepped_generator({}, repo('test_repo'), repo('other_repo'))
             generator.stubs(:github_organisation_remotes).returns(['test_repo'])
-            generator.prep_audit
             generator.filter_all_if_specified
 
-            repositories = generator.instance_variable_get(:@repositories)
             # Should only include test_repo (from git remotes)
-            assert_equal 1, repositories.length
-            assert_equal 'test_repo', repositories.first.name
+            assert_equal ['test_repo'], repository_names(generator)
           end
 
           test 'filter_all_if_specified does not filter repositories when all is true' do
-            # Mock the auditor
-            mock_repo1 = stub(name: 'test_repo', archived?: false)
-            mock_repo2 = stub(name: 'other_repo', archived?: false)
-            mock_auditor = mock
-            mock_auditor.stubs(:repositories).returns([mock_repo1, mock_repo2])
-
-            Auditor.stubs(:new).returns(mock_auditor)
-
-            # Run generator with all=true
-            generator = generator_class.new([], { all: true }, {})
-            generator.instance_variable_set(:@github_token, 'test_token')
-            generator.instance_variable_set(:@github_organisation, 'test_org')
-            generator.prep_audit
+            generator = prepped_generator({ all: true }, repo('test_repo'), repo('other_repo'))
             generator.filter_all_if_specified
 
-            repositories = generator.instance_variable_get(:@repositories)
-            # Should include all repos
-            assert_equal 2, repositories.length
+            assert_equal %w[test_repo other_repo], repository_names(generator)
           end
 
           test 'filter_by_topic_if_specified filters repositories by topic when topic is specified' do
-            # Mock the auditor
-            mock_repo1 = stub(name: 'test_repo', archived?: false, topics: %w[way-of-working ruby])
-            mock_repo2 = stub(name: 'other_repo', archived?: false, topics: ['python'])
-            mock_repo3 = stub(name: 'third_repo', archived?: false, topics: ['way-of-working'])
-            mock_auditor = mock
-            mock_auditor.stubs(:repositories).returns([mock_repo1, mock_repo2, mock_repo3])
-
-            Auditor.stubs(:new).returns(mock_auditor)
-
-            # Run generator with topic filter
-            generator = generator_class.new([], { all: true, topic: 'way-of-working' }, {})
-            generator.instance_variable_set(:@github_token, 'test_token')
-            generator.instance_variable_set(:@github_organisation, 'test_org')
-            generator.prep_audit
+            generator = prepped_generator({ all: true, topic: 'way-of-working' },
+                                          repo('test_repo', topics: %w[way-of-working ruby]),
+                                          repo('other_repo', topics: ['python']),
+                                          repo('third_repo', topics: ['way-of-working']))
             generator.filter_by_topic_if_specified
 
-            repositories = generator.instance_variable_get(:@repositories)
-            # Should only include repos with 'way-of-working' topic
-            assert_equal 2, repositories.length
-            assert_includes repositories.map(&:name), 'test_repo'
-            assert_includes repositories.map(&:name), 'third_repo'
+            assert_equal %w[test_repo third_repo], repository_names(generator)
           end
 
           test 'filter_by_visibility_if_specified filters repositories to only public when public is true' do
-            # Mock the auditor
-            mock_repo1 = stub(name: 'public_repo', archived?: false, private?: false)
-            mock_repo2 = stub(name: 'private_repo', archived?: false, private?: true)
-            mock_repo3 = stub(name: 'another_public_repo', archived?: false, private?: false)
-            mock_auditor = mock
-            mock_auditor.stubs(:repositories).returns([mock_repo1, mock_repo2, mock_repo3])
-
-            Auditor.stubs(:new).returns(mock_auditor)
-
-            # Run generator with public filter
-            generator = generator_class.new([], { all: true, public: true }, {})
-            generator.instance_variable_set(:@github_token, 'test_token')
-            generator.instance_variable_set(:@github_organisation, 'test_org')
-            generator.prep_audit
+            generator = prepped_generator({ all: true, public: true },
+                                          repo('public_repo', private?: false),
+                                          repo('private_repo', private?: true),
+                                          repo('another_public_repo', private?: false))
             generator.filter_by_visibility_if_specified
 
-            repositories = generator.instance_variable_get(:@repositories)
-            # Should only include public repos
-            assert_equal 2, repositories.length
-            assert_includes repositories.map(&:name), 'public_repo'
-            assert_includes repositories.map(&:name), 'another_public_repo'
+            assert_equal %w[public_repo another_public_repo], repository_names(generator)
           end
 
           test 'filter_by_name_array_if_specified filters repositories by name when name is specified' do
-            # Mock the auditor
-            mock_repo1 = stub(name: 'structured_store', archived?: false)
-            mock_repo2 = stub(name: 'other_repo', archived?: false)
-            mock_repo3 = stub(name: 'another_repo', archived?: false)
-            mock_auditor = mock
-            mock_auditor.stubs(:repositories).returns([mock_repo1, mock_repo2, mock_repo3])
-
-            Auditor.stubs(:new).returns(mock_auditor)
-
-            # Run generator with name filter
-            generator = generator_class.new([], { all: true, name: ['structured_store'] }, {})
-            generator.instance_variable_set(:@github_token, 'test_token')
-            generator.instance_variable_set(:@github_organisation, 'test_org')
-            generator.prep_audit
+            generator = prepped_generator({ all: true, name: ['structured_store'] },
+                                          repo('structured_store'), repo('other_repo'), repo('another_repo'))
             generator.filter_by_name_array_if_specified
 
-            repositories = generator.instance_variable_get(:@repositories)
-            # Should only include structured_store
-            assert_equal 1, repositories.length
-            assert_equal 'structured_store', repositories.first.name
+            assert_equal ['structured_store'], repository_names(generator)
           end
 
           test 'filter_all_if_specified does not filter when name is specified without all' do
-            # Mock the auditor
-            mock_repo1 = stub(name: 'structured_store', archived?: false)
-            mock_repo2 = stub(name: 'other_repo', archived?: false)
-            mock_repo3 = stub(name: 'test_repo', archived?: false)
-            mock_auditor = mock
-            mock_auditor.stubs(:repositories).returns([mock_repo1, mock_repo2, mock_repo3])
-
-            Auditor.stubs(:new).returns(mock_auditor)
-
-            # Run generator with name filter only (no --all flag)
-            generator = generator_class.new([], { name: ['structured_store'] }, {})
-            generator.instance_variable_set(:@github_token, 'test_token')
-            generator.instance_variable_set(:@github_organisation, 'test_org')
-            # Stub the github_organisation_remotes method
+            generator = prepped_generator({ name: ['structured_store'] },
+                                          repo('structured_store'), repo('other_repo'), repo('test_repo'))
             generator.stubs(:github_organisation_remotes).returns(['test_repo'])
-            generator.prep_audit
             generator.filter_all_if_specified
 
-            repositories = generator.instance_variable_get(:@repositories)
             # Should include all repos because --name implies --all
-            assert_equal 3, repositories.length
+            assert_equal %w[structured_store other_repo test_repo], repository_names(generator)
           end
 
           test 'filter_by_name_array_if_specified filters repositories by multiple names when multiple names are specified' do
-            # Mock the auditor
-            mock_repo1 = stub(name: 'structured_store', archived?: false)
-            mock_repo2 = stub(name: 'other_repo', archived?: false)
-            mock_repo3 = stub(name: 'another_repo', archived?: false)
-            mock_auditor = mock
-            mock_auditor.stubs(:repositories).returns([mock_repo1, mock_repo2, mock_repo3])
-
-            Auditor.stubs(:new).returns(mock_auditor)
-
-            # Run generator with multiple name filters
-            generator = generator_class.new([], { all: true, name: %w[structured_store another_repo] }, {})
-            generator.instance_variable_set(:@github_token, 'test_token')
-            generator.instance_variable_set(:@github_organisation, 'test_org')
-            generator.prep_audit
+            generator = prepped_generator({ all: true, name: %w[structured_store another_repo] },
+                                          repo('structured_store'), repo('other_repo'), repo('another_repo'))
             generator.filter_by_name_array_if_specified
 
-            repositories = generator.instance_variable_get(:@repositories)
-            # Should only include structured_store and another_repo
-            assert_equal 2, repositories.length
-            assert_includes repositories.map(&:name), 'structured_store'
-            assert_includes repositories.map(&:name), 'another_repo'
+            assert_equal %w[structured_store another_repo], repository_names(generator)
           end
 
           test 'combines topic and public filters when both are specified' do
-            # Mock the auditor
-            mock_repo1 = stub(name: 'public_with_topic', archived?: false, private?: false, topics: ['way-of-working'])
-            mock_repo2 = stub(name: 'private_with_topic', archived?: false, private?: true, topics: ['way-of-working'])
-            mock_repo3 = stub(name: 'public_without_topic', archived?: false, private?: false, topics: ['other'])
-            mock_repo4 = stub(name: 'private_without_topic', archived?: false, private?: true, topics: ['other'])
-            mock_auditor = mock
-            mock_auditor.stubs(:repositories).returns([mock_repo1, mock_repo2, mock_repo3, mock_repo4])
-
-            Auditor.stubs(:new).returns(mock_auditor)
-
-            # Run generator with both topic and public filters
-            generator = generator_class.new([], { all: true, topic: 'way-of-working', public: true }, {})
-            generator.instance_variable_set(:@github_token, 'test_token')
-            generator.instance_variable_set(:@github_organisation, 'test_org')
-            generator.prep_audit
+            generator = prepped_generator({ all: true, topic: 'way-of-working', public: true },
+                                          repo('public_with_topic', private?: false, topics: ['way-of-working']),
+                                          repo('private_with_topic', private?: true, topics: ['way-of-working']),
+                                          repo('public_without_topic', private?: false, topics: ['other']),
+                                          repo('private_without_topic', private?: true, topics: ['other']))
             generator.filter_by_topic_if_specified
             generator.filter_by_visibility_if_specified
 
-            repositories = generator.instance_variable_get(:@repositories)
-            # Should only include public repos with 'way-of-working' topic
-            assert_equal 1, repositories.length
-            assert_equal 'public_with_topic', repositories.first.name
+            assert_equal ['public_with_topic'], repository_names(generator)
           end
 
           test 'run_audit calls fix! on a failed rule when the fix option is set' do
@@ -352,32 +225,117 @@ module WayOfWorking
           end
 
           test 'combines name, topic and public filters when all are specified' do
-            # Mock the auditor
-            mock_repo1 = stub(name: 'structured_store', archived?: false, private?: false,
-                              topics: ['way-of-working'])
-            mock_repo2 = stub(name: 'other_store', archived?: false, private?: true, topics: ['way-of-working'])
-            mock_repo3 = stub(name: 'structured_store', archived?: false, private?: false, topics: ['other'])
-            mock_repo4 = stub(name: 'public_with_topic', archived?: false, private?: false,
-                              topics: ['way-of-working'])
-            mock_auditor = mock
-            mock_auditor.stubs(:repositories).returns([mock_repo1, mock_repo2, mock_repo3, mock_repo4])
-
-            Auditor.stubs(:new).returns(mock_auditor)
-
-            # Run generator with name, topic and public filters
-            generator = generator_class.new([], { all: true, name: ['structured_store'], topic: 'way-of-working',
-                                                  public: true }, {})
-            generator.instance_variable_set(:@github_token, 'test_token')
-            generator.instance_variable_set(:@github_organisation, 'test_org')
-            generator.prep_audit
+            generator = prepped_generator({ all: true, name: ['structured_store'], topic: 'way-of-working',
+                                            public: true },
+                                          repo('structured_store', private?: false, topics: ['way-of-working']),
+                                          repo('other_store', private?: true, topics: ['way-of-working']),
+                                          repo('structured_store', private?: false, topics: ['other']),
+                                          repo('public_with_topic', private?: false, topics: ['way-of-working']))
             generator.filter_by_name_array_if_specified
             generator.filter_by_topic_if_specified
             generator.filter_by_visibility_if_specified
 
-            repositories = generator.instance_variable_get(:@repositories)
             # Should only include public structured_store with 'way-of-working' topic
-            assert_equal 1, repositories.length
-            assert_equal 'structured_store', repositories.first.name
+            assert_equal ['structured_store'], repository_names(generator)
+          end
+
+          test 'list_rules prints each rule ID and name, then exits' do
+            out, = capture_io do
+              assert_raises(SystemExit) { build_generator(list_rules: true).list_rules_if_requested }
+            end
+
+            assert_match(/^readme_badge +Project README and Way of Working badge \[:way_of_working\]$/, out)
+          end
+
+          test 'check_rule_option aborts on an unknown rule ID' do
+            _, err = capture_io do
+              assert_raises(SystemExit) { build_generator(rule: %w[readme_badge nope]).check_rule_option }
+            end
+
+            assert_match(/Unknown rule: nope\. Valid rules: .*readme_badge/, err)
+          end
+
+          test 'check_rule_option accepts known rule IDs' do
+            assert_nil build_generator(rule: %w[readme_badge]).check_rule_option
+          end
+
+          test 'run_audit only checks the rules named by --rule' do
+            selected = stub(name: 'Selected', tags: [], status: :passed)
+            skipped = stub(name: 'Skipped')
+            skipped.expects(:status).never
+            Rules::Registry.stubs(:id_for).returns('selected/rule', 'skipped/rule')
+
+            assert_match(/Passed Selected/, audit_output({ rule: %w[selected/rule] }, selected, skipped))
+          end
+
+          test 'run_audit only checks rules with a tag named by --tag' do
+            selected = stub(name: 'Selected', tags: %i[cis cis_level1], status: :passed)
+            skipped = stub(name: 'Skipped', tags: %i[cis])
+            skipped.expects(:status).never
+
+            assert_match(/Passed Selected/, audit_output({ tag: %w[cis_level1] }, selected, skipped))
+          end
+
+          test 'run_audit requires both --rule and --tag to match' do
+            skipped = stub(name: 'Skipped', tags: %i[way_of_working])
+            skipped.expects(:status).never
+            Rules::Registry.stubs(:id_for).returns('skipped/rule')
+
+            audit_output({ rule: %w[skipped/rule], tag: %w[cis] }, skipped)
+          end
+
+          test 'check_tag_option accepts tags added by an instance-level tags override' do
+            # Like the CIS Benchmark plugin, which adds :cis_level1 in an instance method
+            Rules::Registry.register(Class.new(Rules::Base) { def tags = super << :cis_level1 }, :tagged_rule)
+
+            assert_nil build_generator(tag: %w[way_of_working cis_level1]).check_tag_option
+          ensure
+            Rules::Registry.unregister(:tagged_rule)
+          end
+
+          test 'check_tag_option aborts on an unknown tag' do
+            _, err = capture_io do
+              assert_raises(SystemExit) { build_generator(tag: %w[nope]).check_tag_option }
+            end
+
+            assert_match(/Unknown tag: nope\. Valid tags: .*way_of_working/, err)
+          end
+
+          private
+
+          def repo(name, **attributes)
+            stub(name: name, archived?: false, **attributes)
+          end
+
+          def build_generator(options)
+            generator = generator_class.new([], options, {})
+            generator.instance_variable_set(:@github_token, 'test_token')
+            generator.instance_variable_set(:@github_organisation, 'test_org')
+            generator
+          end
+
+          # Returns a generator that has run prep_audit against an auditor stubbed with these repos
+          def prepped_generator(options, *repositories)
+            Auditor.stubs(:new).returns(stub(repositories: repositories))
+            generator = build_generator(options)
+            generator.prep_audit
+            generator
+          end
+
+          # Runs the audit over one repo whose auditor yields these rules, and returns the output
+          def audit_output(options, *rules)
+            generator = build_generator(options)
+            generator.instance_variable_set(:@repositories, [repo('test_repo', private?: false, description: '',
+                                                                               language: '', topics: [])])
+            auditor = stub
+            auditor.stubs(:audit).multiple_yields(*rules.map { |rule| [rule] })
+            generator.instance_variable_set(:@auditor, auditor)
+
+            capture_io { generator.run_audit }.first
+          end
+
+          def repository_names(generator)
+            generator.instance_variable_get(:@repositories).map(&:name)
           end
         end
       end

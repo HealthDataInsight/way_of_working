@@ -10,7 +10,7 @@ Gem::Specification.new do |spec|
 
   spec.summary = 'RubyGem for the HDI way of working.'
   # spec.description = "TODO: Write a longer description or delete this line."
-  spec.homepage = 'https://healthdatainsight.github.io/way_of_working'
+  spec.homepage = 'https://github.com/HealthDataInsight/way_of_working#readme'
   spec.license = 'MIT'
   spec.required_ruby_version = '>= 3.1'
 
@@ -38,6 +38,7 @@ Gem::Specification.new do |spec|
   # For more information and examples about making a new gem, check out our
   # guide at: https://bundler.io/guides/creating_gem.html
   spec.add_dependency 'activesupport'
+  spec.add_dependency 'base64' # bundled (not default) gem from Ruby 3.4; used by the audit rules
   spec.add_dependency 'faraday-multipart', '~> 1.0'
   spec.add_dependency 'faraday-retry', '~> 2.2'
   spec.add_dependency 'git', '~> 1.13'

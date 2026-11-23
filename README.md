@@ -26,7 +26,7 @@ Below is a list of plugins that have been implemented so far:
 | Audit                 | Built-in (audit/github)                | A framework for rules to check for incorrect content and configuration of GitHub repos — bundled, opt in by `require` (see [Built-in Features](#built-in-features)) |
 | Changelog             | Built-in (changelog/keepachangelog)    | Implements [keepachangelog v1.1] — bundled, opt in by `require` (see [Built-in Features](#built-in-features)) |
 | Code Linting          | [code_linting-hdi]                     | Implements a combination of [MegaLinter] and [RuboCop] built on NDRS standards         |
-| Code of Conduct       | Built-in (code_of_conduct/contributor_covenant) | Implements [Contributor Covenant v2.1] — bundled, opt in by `require` (see [Built-in Features](#built-in-features)) |
+| Code of Conduct       | Built-in (code_of_conduct/contributor_covenant) | Implements [Contributor Covenant v3] — bundled, opt in by `require` (see [Built-in Features](#built-in-features)) |
 | Decision Records      | Built-in (decision_record/madr)        | Implements [MADR v3] — bundled, opt in by `require` (see [Built-in Features](#built-in-features)) |
 | Inclusive Language    | Built-in (inclusive_language/alex)     | Implements [alex] — bundled, opt in by `require` (see [Built-in Features](#built-in-features)) |
 | Pull Request Template | Built-in (pull_request_template/hdi)   | Implements a bespoke PR template — bundled, opt in by `require` (see [Built-in Features](#built-in-features)) |
@@ -34,7 +34,7 @@ Below is a list of plugins that have been implemented so far:
 
 Some features are **Built-in** — they ship inside this gem and are enabled by requiring them (see [Built-in Features](#built-in-features)); the others are separate plugin gems that you add as dependencies.
 
-The standard versions cited above (Contributor Covenant v2.1, MADR v3, and so on) describe the content a feature generates, not the gem's interface. They advance through **minor** releases — see [Versioning Policy](#versioning-policy).
+The standard versions cited above (Contributor Covenant v3, MADR v3, and so on) describe the content a feature generates, not the gem's interface. They advance through **minor** releases — see [Versioning Policy](#versioning-policy).
 
 ## Installation
 
@@ -60,7 +60,21 @@ To add all the Way of Working components to your project, run:
 way_of_working init all --contact-method [CONTACT METHOD]
 ```
 
-You will need to provide the Code of Conduct `[CONTACT METHOD]`, usually an email address, for community leaders to receive reports of unacceptable behavior.
+You will need to provide the Code of Conduct `[CONTACT METHOD]`, usually an email address, for community leaders to receive reports of unacceptable behavior. Once you've provided it, you'll be offered the chance to remember it (see [Config](#config)) so you don't need to pass it again next time.
+
+### Config
+
+Some options, like the Code of Conduct `--contact-method`, are more about you or your organisation than about the specific project you're running the command in. Rather than typing them in every time, `way_of_working` can remember them in `~/.config/way_of_working/config.yaml` (or `$XDG_CONFIG_HOME/way_of_working/config.yaml`):
+
+```bash
+# Store a value once
+way_of_working config set code_of_conduct.contact_method conduct@example.org
+
+# Read it back
+way_of_working config get code_of_conduct.contact_method
+```
+
+Keys are dotted paths namespaced by feature (`code_of_conduct.contact_method`), so unrelated features — a future security contact, say — can store their own values (`security.contact_method`) without clashing. When a feature that supports this looks for an option and it isn't passed on the command line, it falls back to the stored value; if you pass the option explicitly and it's new or different, you'll be asked whether to remember it for next time.
 
 ### Built-in Features
 
@@ -105,6 +119,11 @@ way_of_working exec audit_github --all --public
 
 # Attempt to automatically fix issues where rules support it
 way_of_working exec audit_github --fix
+
+# List the rule IDs and tags, then audit (and fix) only some of them
+way_of_working exec audit_github --list-rules
+way_of_working exec audit_github --rule versioning/semver changelog/keepachangelog --fix
+way_of_working exec audit_github --tag cis_level1 --fix
 ```
 
 #### Changelog
@@ -128,11 +147,13 @@ way_of_working init changelog
 
 A code of conduct sets clear expectations for acceptable behaviour within a community or project, helping to create a safer, more welcoming and inclusive environment and giving maintainers a basis for addressing inappropriate behaviour.
 
-This feature installs the [Contributor Covenant v2.1] code of conduct along with its accompanying documentation. Enable it by requiring it:
+This feature installs the [Contributor Covenant v3] code of conduct along with its accompanying documentation. Enable it by requiring it:
 
 ```ruby
 require 'way_of_working/code_of_conduct/contributor_covenant'
 ```
+
+Previous Contributor Covenant versions (e.g. v2.1) are no longer generated; re-running the generator replaces them with v3.
 
 Once required, a subcommand becomes available:
 
@@ -141,7 +162,7 @@ Once required, a subcommand becomes available:
 way_of_working init code_of_conduct --contact-method [CONTACT METHOD]
 ```
 
-You will need to provide a `[CONTACT METHOD]`, usually an email address, for community leaders to receive reports of unacceptable behavior.
+You will need to provide a `[CONTACT METHOD]`, usually an email address, for community leaders to receive reports of unacceptable behavior — or store one under `code_of_conduct.contact_method` (see [Config](#config)) so you don't need to pass it every time.
 
 #### Decision Records
 
@@ -225,6 +246,20 @@ More help on using the command line tool is found by using:
 way_of_working help
 ```
 
+### Shell Completion
+
+Tab completion of commands and options is available for bash and zsh. Add the matching line to your shell's startup file:
+
+```bash
+# ~/.bashrc
+eval "$(way_of_working completion bash)"
+
+# ~/.zshrc (after compinit)
+eval "$(way_of_working completion zsh)"
+```
+
+Completions come from the installed commands each time you press Tab, so commands added by plugins appear without regenerating anything.
+
 ## Development
 
 After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake test` to run the tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
@@ -236,7 +271,7 @@ When creating plugins, the convention is to create them within the WayOfWorking 
 
 ### Versioning Policy
 
-This project follows [Semantic Versioning][Semantic Versioning v2.0.0], but SemVer governs the gem's **public interface** — the CLI commands and their options, the require paths of built-in features, and the plugin registration API — not the content of the artefacts its generators emit.
+This project follows [Semantic Versioning][Semantic Versioning v2.0.0], but SemVer governs the gem's **public interface** — the CLI commands and their options (including GitHub audit rule IDs), the require paths of built-in features, and the plugin registration API (including `Rules::Base.rule_id`) — not the content of the artefacts its generators emit.
 
 Consequently:
 
@@ -263,7 +298,7 @@ The gem is available as open source under the terms of the [MIT License](https:/
 Everyone interacting in the WayOfWorking project's codebases, issue trackers, chat rooms and mailing lists is expected to follow the [code of conduct](https://github.com/HealthDataInsight/way_of_working/blob/main/CODE_OF_CONDUCT.md).
 
 [alex]:https://alexjs.com
-[Contributor Covenant v2.1]: https://www.contributor-covenant.org
+[Contributor Covenant v3]: https://www.contributor-covenant.org/version/3/0/code_of_conduct/
 [keepachangelog v1.1]: https://keepachangelog.com/en/1.1.0/
 [MADR v3]: https://adr.github.io/madr/
 [MegaLinter]: https://megalinter.io/
