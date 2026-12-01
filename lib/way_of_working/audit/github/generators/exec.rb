@@ -12,6 +12,8 @@ module WayOfWorking
       module Generators
         # This generator runs the github audit
         class Exec < Thor::Group
+          include RuleSelection
+
           class_option :all, type: :boolean, default: false,
                              desc: 'Audit all repositories in the organisation (not just this repo)'
 
@@ -128,7 +130,10 @@ module WayOfWorking
           def run_audit
             @audit_ok = true
             unarchived_repos.each do |repo|
-              @auditor.audit(repo) { |rule| report(rule) if rule_selected?(rule) }
+              @auditor.audit(repo) do |rule|
+                id = Rules::Registry.id_for(rule.class, rule.name)
+                report(rule, id) if rule_selected?(rule, id)
+              end
             end
           end
 
@@ -144,28 +149,14 @@ module WayOfWorking
 
           private
 
-          # Maps each registered rule's ID to its display name and tags.
-          # ponytail: allocate skips initialize (which needs a repo), so tags must not depend on instance state
-          def rule_catalogue
-            @rule_catalogue ||= Array(Rules::Registry.rules).to_h do |name, klass|
-              [Rules::Registry.id_for(klass, name), [name, klass.allocate.tags]]
-            end
-          end
-
-          # ponytail: rules are still built for every repo, only status (the API calls) is skipped
-          def rule_selected?(rule)
-            (options[:rule].nil? || options[:rule].include?(Rules::Registry.id_for(rule.class, rule.name))) &&
-              (options[:tag].nil? || rule.tags.map(&:to_s).intersect?(options[:tag]))
-          end
-
-          def report(rule)
+          def report(rule, id)
             case rule.status
             when :not_applicable
               # Do nothing
             when :passed
-              say "  ✅ #{rule.tags.inspect} Passed #{rule.name}"
+              say "  ✅ #{rule.tags.inspect} Passed #{rule.name} (#{id})"
             when :failed
-              say "  ❌ #{rule.tags.inspect} Failed #{rule.name}: #{rule.errors.to_sentence}"
+              say "  ❌ #{rule.tags.inspect} Failed #{rule.name} (#{id}): #{rule.errors.to_sentence}"
               @audit_ok = false
               attempt_fix(rule) if options[:fix]
             else
