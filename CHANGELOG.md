@@ -3,12 +3,18 @@
 
 All notable changes to this project will be documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- **Changelog:** generated changelogs now follow [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) (previously 1.0.0).
+
 ### Fixed
+
+- **Changelog:** the generated `### Change` heading is now `### Changed`, as Keep a Changelog specifies.
 
 - **Changelog:** `way_of_working init changelog` no longer crashes with "Tag versions are not incremental over time" when a release candidate and its release share a commit, or a backported patch was tagged after a newer version. Releases are now ordered by version, not tag date, and pre-release tags (e.g. `v1.0.0-rc.1`) are left out.
 
@@ -94,7 +100,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added Keep a Changelog with generator command
 - Added GitHub Pages documentation site
 
-### Change
+### Changed
 
 - Switched from a Rails Engine to (nearly) vanilla Thor, to support non-rails projects
 - Switched to a cached copy of the Code of Conduct
