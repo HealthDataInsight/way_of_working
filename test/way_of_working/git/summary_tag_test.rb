@@ -21,7 +21,9 @@ module WayOfWorking
 
         assert_equal Gem::Version.new('3.2.1'), summary_tag.version
 
-        # Demonstrate that the comparison is based on the commit_date
+        # Demonstrate that the comparison is based on version, then commit_date
+        assert_equal(1, summary_tag <=> SummaryTag.new('v3.2.0', 1.day.ago))
+        assert_equal(-1, summary_tag <=> SummaryTag.new('v4.0.0', 10.days.ago))
         assert_equal(1, summary_tag <=> SummaryTag.new('v3.2.1', 5.days.ago))
         assert_equal(0, summary_tag <=> SummaryTag.new('v3.2.1', timestamp))
         assert_equal(-1, summary_tag <=> SummaryTag.new('v3.2.1', 3.days.ago))
