@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Inclusive Language:** the generated workflow now uses `actions/checkout@v7` and `jdx/mise-action@v5`. Existing repos will fail the GitHub audit rule until they rerun `way_of_working init inclusive_language`.
+
 ## [2.2.0] - 2026-11-25
 
 ### Added
