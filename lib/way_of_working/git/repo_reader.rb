@@ -14,11 +14,9 @@ module WayOfWorking
       end
 
       def summary_tags
-        tags = @base.tags.map do |tag|
-          SummaryTag.new(tag.name, base.gcommit(tag.objectish).date)
-        end.sort
+        tags = @base.tags.map { |tag| SummaryTag.new(tag.name, base.gcommit(tag.objectish).date) }
+        tags = tags.reject { |tag| tag.version.prerelease? }.sort
 
-        ensure_versions_are_valid_and_increasing!(tags)
         capture_change_types(tags)
 
         tags
@@ -29,17 +27,6 @@ module WayOfWorking
       end
 
       private
-
-      def ensure_versions_are_valid_and_increasing!(tags)
-        previous_version = nil
-        tags.each do |tag|
-          next if tag.version.nil?
-
-          raise 'Tag versions are not incremental over time' if previous_version && tag.version <= previous_version
-
-          previous_version = tag.version
-        end
-      end
 
       def capture_change_types(tags)
         previous_version_segments = [-1, -1, -1]
