@@ -36,6 +36,9 @@ module WayOfWorking
 
             assert_file CHANGELOG_FILENAME do |content|
               assert_match('# Changelog', content)
+              assert_match('https://keepachangelog.com/en/1.1.0/', content)
+              assert_match('### Changed', content)
+              assert_no_match(/^### Change$/, content)
               assert_match('## [Unreleased]', content)
               assert_match("## [0.1.0] - #{10.days.ago.strftime('%Y-%m-%d')}", content)
               assert_match("## [2.0.0] - #{1.day.ago.strftime('%Y-%m-%d')}", content)

@@ -18,9 +18,9 @@ module WayOfWorking
         Gem::Version.new(name.sub(/\Av\.?/, ''))
       end
 
-      # This enables tag summaries to be sorted by commit date
+      # Sorts by version (then date), so backported releases sit with their release line
       def <=>(other)
-        commit_date <=> other.commit_date
+        [version, commit_date] <=> [other.version, other.commit_date]
       end
     end
   end
