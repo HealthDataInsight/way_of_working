@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **Rake tasks:** `require 'way_of_working/tasks'` no longer aborts a host Rakefile that doesn't have `ndr_dev_support` or `rubocop`. It skips those tasks with a warning. `audit:gems` uses `rainbow` instead of the undeclared `highline`.
+- **Rake tasks:** `require 'way_of_working/tasks'` no longer aborts a project's Rakefile when the project doesn't have `ndr_dev_support` or `rubocop`. It skips those tasks with a warning. `audit:gems` uses `rainbow` instead of the undeclared `highline`.
 
 - **Changelog:** the generated `### Change` heading is now `### Changed`, as Keep a Changelog specifies.
 

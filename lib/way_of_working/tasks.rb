@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # ndr_dev_support and rubocop are development tools, not runtime dependencies
-# of this gem, so a host Rakefile without them still loads and just skips
+# of this gem, so a Rakefile without them still loads and just skips
 # the tasks that need them.
 begin
   require 'ndr_dev_support/tasks'
