@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Plugins:** a `way_of_working-*` gem whose `plugin.rb` fails to load (e.g. it has no `plugin.rb`, or its dependencies conflict) is now skipped with a warning, instead of stopping `require 'way_of_working'` and every CLI command.
+- **Config:** `way_of_working config set` now refuses, with a clear error, to set a key under one that already holds a value (e.g. `code_of_conduct.contact_method.x` when `code_of_conduct.contact_method` is set). Before, it crashed, or silently changed the stored value. It also refuses to overwrite a config file that isn't key/value pairs.
 - **Rake tasks:** `require 'way_of_working/tasks'` no longer aborts a project's Rakefile when the project doesn't have `ndr_dev_support` or `rubocop`. It skips those tasks with a warning. `audit:gems` uses `rainbow` instead of the undeclared `highline`.
 - **Rake tasks:** `rake audit:gems` reads each gem's name, version and platform from the gem itself rather than its filename, so native gems such as `x86_64-linux-musl` ones are checked against the right release, and unusual filenames no longer crash it.
 - **GitHub Audit:** `audit_github` no longer crashes on GitHub remotes without a `.git` suffix. It also reads SSH remotes, and with `--all` or `--name` it no longer needs this checkout to have a GitHub remote.
@@ -47,6 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Inclusive Language:** the generated workflow now runs on pull requests, including from forks, and on pushes to `main`. Before, it ran only on pushes, so pull requests from forks were never checked. Existing repos will fail the GitHub audit rule until they rerun `way_of_working init inclusive_language`.
 - **Inclusive Language:** the README badge is only added when the git remote is a github.com HTTPS or SSH URL with a valid owner and repo name, so a crafted remote can't write extra Markdown into the README.
 - **Decision Records:** a decision record title can no longer write a file outside `docs/decisions` (e.g. a title containing `../`, or `/` as in "Use HTTP/2"), or call methods on the generator through Thor's `%method%` filename expansion.
+- **Config:** an empty or relative `XDG_CONFIG_HOME` is now ignored, as the XDG spec requires. Before, the config file was read from and written to a path relative to the current directory, so a cloned repo could supply its own `way_of_working/config.yaml`, e.g. to set the code of conduct contact address.
 
 ## [2.2.0] - 2026-11-25
 

@@ -300,6 +300,13 @@ To install this gem onto your local machine, run `bundle exec rake install`. To 
 
 When creating plugins, the convention is to create them within the WayOfWorking and feature namespaces. E.g. the [code_linting-hdi] plugin is the gem `way_of_working-code_linting-hdi`, defines its generators under `WayOfWorking::CodeLinting::Hdi`, and is loaded automatically from `lib/way_of_working/code_linting/hdi/plugin.rb` (the gem name with `-` replaced by `/`).
 
+Loading `way_of_working` loads the `plugin.rb` of **every** installed gem whose name starts with `way_of_working-`, with no allowlist:
+
+- **With Bundler** (`bundle exec`, or a project's Rakefile), only gems in the bundle are seen. That includes plugins that other plugins depend on, which is how an organisation gem such as [way_of_working-for-hdi] brings in its plugins.
+- **Without Bundler** (`gem install way_of_working`), every `way_of_working-*` gem installed on the machine runs whenever you use the CLI, including when `exec audit_github` holds your `GITHUB_TOKEN`. Only install `way_of_working-*` gems you trust.
+
+A plugin that fails to load is skipped with a warning rather than stopping `way_of_working` loading.
+
 ### Versioning Policy
 
 This project follows [Semantic Versioning][Semantic Versioning v2.0.0], but SemVer governs the gem's **public interface** — the CLI commands and their options (including GitHub audit rule IDs), the require paths of built-in features, and the plugin registration API (including `Rules::Base.rule_id`) — not the content of the artefacts its generators emit.
@@ -333,3 +340,4 @@ The gem is available as open source under the terms of the [MIT License](https:/
 [RuboCop]: https://rubocop.org
 [Semantic Versioning v2.0.0]: https://semver.org/spec/v2.0.0.html
 [code_linting-hdi]: https://github.com/HealthDataInsight/way_of_working-code_linting-hdi
+[way_of_working-for-hdi]: https://github.com/HealthDataInsight/way_of_working-for-hdi
