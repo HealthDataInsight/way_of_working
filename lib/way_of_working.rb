@@ -27,6 +27,7 @@ loader.ignore("#{__dir__}/way_of_working/**/github_audit_rule.rb")
   code_of_conduct/contributor_covenant
   decision_record/madr
   inclusive_language/alex
+  project_management/card_epic_job_story
   pull_request_template/hdi
   versioning/semver
 ].each { |feature| loader.ignore(File.expand_path("way_of_working/#{feature}.rb", __dir__)) }

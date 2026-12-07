@@ -21,17 +21,18 @@ There are subcommands that plugins hook into which enable them to add GitHub act
 
 Below is a list of plugins that have been implemented so far:
 
-| Feature               | Plugin                                          | Description                                                                                                                                                         |
-|-----------------------|-------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Audit                 | Built-in (audit/github)                         | A framework for rules to check for incorrect content and configuration of GitHub repos — bundled, opt in by `require` (see [Built-in Features](#built-in-features)) |
-| Changelog             | Built-in (changelog/keepachangelog)             | Implements [keepachangelog v1.1] — bundled, opt in by `require` (see [Built-in Features](#built-in-features))                                                       |
-| Code Linting          | [code_linting-hdi]                              | Implements a combination of [MegaLinter] and [RuboCop] built on NDRS standards                                                                                      |
-| Code of Conduct       | Built-in (code_of_conduct/contributor_covenant) | Implements [Contributor Covenant v3] — bundled, opt in by `require` (see [Built-in Features](#built-in-features))                                                   |
-| Decision Records      | Built-in (decision_record/madr)                 | Implements [MADR v3] — bundled, opt in by `require` (see [Built-in Features](#built-in-features))                                                                   |
-| Inclusive Language    | Built-in (inclusive_language/alex)              | Implements [alex] — bundled, opt in by `require` (see [Built-in Features](#built-in-features))                                                                      |
-| Pull Request Template | Built-in (pull_request_template/hdi)            | Implements a bespoke PR template — bundled, opt in by `require` (see [Built-in Features](#built-in-features))                                                       |
-| README Badge          | Built-in (readme_badge)                         | Adds a README badge panel and a Way of Working badge — bundled and always loaded, no `require` needed (see [README Badge](#readme-badge))                           |
-| Versioning            | Built-in (versioning/semver)                    | Implements [Semantic Versioning v2.0.0] — bundled, opt in by `require` (see [Built-in Features](#built-in-features))                                                |
+| Feature               | Plugin                                            | Description                                                                                                                                                         |
+|-----------------------|---------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Audit                 | Built-in (audit/github)                           | A framework for rules to check for incorrect content and configuration of GitHub repos — bundled, opt in by `require` (see [Built-in Features](#built-in-features)) |
+| Changelog             | Built-in (changelog/keepachangelog)               | Implements [keepachangelog v1.1] — bundled, opt in by `require` (see [Built-in Features](#built-in-features))                                                       |
+| Code Linting          | [code_linting-hdi]                                | Implements a combination of [MegaLinter] and [RuboCop] built on NDRS standards                                                                                      |
+| Code of Conduct       | Built-in (code_of_conduct/contributor_covenant)   | Implements [Contributor Covenant v3] — bundled, opt in by `require` (see [Built-in Features](#built-in-features))                                                   |
+| Decision Records      | Built-in (decision_record/madr)                   | Implements [MADR v3] — bundled, opt in by `require` (see [Built-in Features](#built-in-features))                                                                   |
+| Inclusive Language    | Built-in (inclusive_language/alex)                | Implements [alex] — bundled, opt in by `require` (see [Built-in Features](#built-in-features))                                                                      |
+| Project Management    | Built-in (project_management/card_epic_job_story) | Implements Epic and [Job Story] GitHub issue templates — bundled, opt in by `require` (see [Built-in Features](#built-in-features))                                 |
+| Pull Request Template | Built-in (pull_request_template/hdi)              | Implements a bespoke PR template — bundled, opt in by `require` (see [Built-in Features](#built-in-features))                                                       |
+| README Badge          | Built-in (readme_badge)                           | Adds a README badge panel and a Way of Working badge — bundled and always loaded, no `require` needed (see [README Badge](#readme-badge))                           |
+| Versioning            | Built-in (versioning/semver)                      | Implements [Semantic Versioning v2.0.0] — bundled, opt in by `require` (see [Built-in Features](#built-in-features))                                                |
 
 Some features are **Built-in** — they ship inside this gem and are enabled by requiring them (see [Built-in Features](#built-in-features)); the others are separate plugin gems that you add as dependencies.
 
@@ -217,6 +218,23 @@ way_of_working init inclusive_language
 way_of_working exec inclusive_language
 ```
 
+#### Project Management
+
+Breaking work down consistently, from large Epics into small Job Stories, makes it easier to plan, estimate and track progress, and lets anyone pick up an issue and understand who it is for and why it matters.
+
+This feature installs GitHub issue templates for Epics and [Job Stories][Job Story], along with documentation on the Project Card > Epic > Job Story hierarchy and the CARS responsibility assignment matrix. Enable it by requiring it:
+
+```ruby
+require 'way_of_working/project_management/card_epic_job_story'
+```
+
+Once required, a subcommand becomes available:
+
+```bash
+# Add the Epic and Job Story issue templates and documentation to your project
+way_of_working init project_management
+```
+
 #### Pull Request Template
 
 A consistent pull request template standardises PR submissions, giving reviewers the context they need, improving review efficiency, and keeping a searchable project history.
@@ -309,6 +327,7 @@ The gem is available as open source under the terms of the [MIT License](https:/
 [alex]:https://alexjs.com
 [Contributor Covenant v3]: https://www.contributor-covenant.org/version/3/0/code_of_conduct/
 [keepachangelog v1.1]: https://keepachangelog.com/en/1.1.0/
+[Job Story]: https://jtbd.info/replacing-the-user-story-with-the-job-story-af7cdee10c27
 [MADR v3]: https://adr.github.io/madr/
 [MegaLinter]: https://megalinter.io/
 [RuboCop]: https://rubocop.org
