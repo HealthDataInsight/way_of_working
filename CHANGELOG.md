@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **Rake tasks:** `require 'way_of_working/tasks'` no longer aborts a project's Rakefile when the project doesn't have `ndr_dev_support` or `rubocop`. It skips those tasks with a warning. `audit:gems` uses `rainbow` instead of the undeclared `highline`.
+- **Rake tasks:** `rake audit:gems` reads each gem's name, version and platform from the gem itself rather than its filename, so native gems such as `x86_64-linux-musl` ones are checked against the right release, and unusual filenames no longer crash it.
 - **GitHub Audit:** `audit_github` no longer crashes on GitHub remotes without a `.git` suffix. It also reads SSH remotes, and with `--all` or `--name` it no longer needs this checkout to have a GitHub remote.
 - **GitHub Audit:** a GitHub API error while auditing a repo (e.g. a 403) fails that repo and the audit continues, instead of aborting the whole run. Hitting the rate limit stops the audit with a clear message. Each file is fetched once per rule, which cuts API calls.
 
@@ -39,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Rake tasks:** `rake audit:gems` no longer passes `git config user.name` or the gem path through a shell, so a crafted name can't run commands. It also records a single commit SHA as the release, and it fails if `audit:safe` fails.
 - **Rake tasks:** `way_of_working/tasks` loads `audit_gems.rake` from its own path, not `$LOAD_PATH`, so another gem can't replace it.
+- **Rake tasks:** `rake audit:gems` now fails when it can't verify a gem, e.g. one that isn't on rubygems.org, can't be read, or can't be looked up because of a network error. Before, it printed a warning and still exited 0.
 - **GitHub Audit:** the MADR, Inclusive Language and Semantic Versioning rules now require their template files to match exactly. Before, a repo passed if the template appeared anywhere in the file, so content such as an extra workflow job could be added around it. Repos that changed these files will now fail until they rerun the feature's `init`.
 - **GitHub Audit:** `audit_github` fails when its filters match no repository or rule, instead of reporting success without checking anything.
 - **Inclusive Language:** the generated workflow runs a pinned `alex@11.0.1` instead of the latest release from npm, so a compromised alex release can't run in every repo that uses the feature. Its token can only read the repo's contents (was `read-all`), and checkout no longer leaves the token on disk while alex runs. `way_of_working exec inclusive_language` runs the same pinned version locally.
