@@ -1,4 +1,5 @@
 require 'test_helper'
+require 'way_of_working/inclusive_language/alex'
 
 module WayOfWorking
   module InclusiveLanguage
@@ -64,23 +65,55 @@ module WayOfWorking
             assert_no_file 'README.md'
           end
 
+          # This repo generates its own copies, so a fix made only to the copy would be lost on the next init
+          test "this repo's generated files match the templates" do
+            GithubAuditRule::SOURCE_FILES.each do |path|
+              assert_equal File.read(Init.source_root.join(path)), File.read(WayOfWorking.root.join(path)), path
+            end
+          end
+
+          test 'CI and exec inclusive_language run the same alex version' do
+            workflow = File.read(Init.source_root.join('.github/workflows/inclusive-language.yml'))
+
+            assert_includes workflow, "npx --yes alex@#{Exec::ALEX_VERSION} --why"
+          end
+
           test 'github_url handles https and ssh remotes' do
-            generator = Init.new
             {
               'https://github.com/org/repo' => 'https://github.com/org/repo',
+              'https://github.com/org/repo.git' => 'https://github.com/org/repo',
               'git@github.com:org/repo' => 'https://github.com/org/repo',
+              'git@github.com:org/my.repo.git' => 'https://github.com/org/my.repo',
+              'ssh://git@github.com/org/repo.git' => 'https://github.com/org/repo',
               'https://gitlab.com/org/repo' => nil,
               nil => nil
             }.each do |remote_url, expected|
-              ::WayOfWorking::Git::RepoReader.any_instance.stubs(:likely_upstream_remote_url).returns(remote_url)
-              ::Git.stubs(:open).returns(nil)
+              assert_github_url expected, remote_url
+            end
+          end
 
-              actual = generator.send(:github_url)
-              expected ? assert_equal(expected, actual) : assert_nil(actual)
+          test 'github_url rejects remotes that would inject content into the README badge' do
+            [
+              'https://github.com/org/foo)](javascript:alert(1)',
+              "https://github.com/org/repo\n[evil](https://example.com)",
+              'https://github.com/org/repo"><img src=x>',
+              'https://my-github.com/evil-org/evil-repo',
+              'https://gitlab.example/github.com/evil-org/evil-repo',
+              'https://github.com/-org/repo'
+            ].each do |remote_url|
+              assert_github_url nil, remote_url
             end
           end
 
           private
+
+          def assert_github_url(expected, remote_url)
+            ::WayOfWorking::Git::RepoReader.any_instance.stubs(:likely_upstream_remote_url).returns(remote_url)
+            ::Git.stubs(:open).returns(nil)
+
+            actual = Init.new.send(:github_url)
+            expected ? assert_equal(expected, actual, remote_url) : assert_nil(actual, remote_url)
+          end
 
           def prepare_readme_with_badge_holder
             File.write(destination_root.join('README.md'), <<~MARKDOWN)
