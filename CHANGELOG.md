@@ -20,7 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Deprecated
 
-- **GitHub Audit:** `repo_file_contains_source_file?` warns that it will be removed in 3.0. Use `repo_file_matches_source_file?`, or `repo_file_contains?(path, text)` for a deliberate partial match. The existing `valid?` deprecation notice now uses the same warning, on stderr.
+- **GitHub Audit:** `repo_file_contains_source_file?` warns that it will be removed in 3.0. Use `repo_file_matches_source_file?`, or `repo_file_contains?(path, text)` for a deliberate partial match.
+- **GitHub Audit:** support for rules that define `valid?` instead of `validate` will be removed in 3.0. The existing notice now gives that version and goes to stderr, like other deprecation warnings.
 
 ### Fixed
 

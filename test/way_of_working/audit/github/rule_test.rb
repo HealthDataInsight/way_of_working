@@ -102,6 +102,15 @@ module WayOfWorking
           refute rule.send(:repo_file_matches_source_file?, 'Gemfile')
         end
 
+        def test_rules_defining_valid_are_deprecated
+          rule_class = Class.new(Rules::Base) { def valid? = true }
+          rule_class.stubs(:name).returns('OldRule')
+
+          _, err = capture_io { assert_equal :passed, rule_class.new(nil, 'rule', stub(full_name: 'o/r'), nil).status }
+          assert_match(/DEPRECATION WARNING: Defining valid\? in OldRule is deprecated; define validate instead\. /, err)
+          assert_match(/Support for valid\? will be removed in way_of_working 3\.0/, err)
+        end
+
         def test_register_raises_when_rule_ids_clash
           Rules::Registry.register(Class.new(Rules::Base) { def self.rule_id = 'same' }, :first_rule)
 

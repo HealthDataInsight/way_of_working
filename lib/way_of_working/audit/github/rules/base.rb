@@ -51,7 +51,8 @@ module WayOfWorking
 
           # Renaming to a predicate would break the plugin rule API (MAJOR version bump)
           def validate # rubocop:disable Naming/PredicateMethod
-            DEPRECATOR.deprecation_warning(:valid?, "define \"validate\" in #{self.class.name}")
+            DEPRECATOR.warn("Defining valid? in #{self.class.name} is deprecated; define validate instead. " \
+                            "Support for valid? will be removed in way_of_working #{DEPRECATOR.deprecation_horizon}")
             valid?
           end
 
