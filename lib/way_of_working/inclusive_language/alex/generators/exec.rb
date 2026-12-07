@@ -9,6 +9,9 @@ module WayOfWorking
       module Generators
         # This generator runs the inclusive language tests
         class Exec < Thor::Group
+          # Keep in step with the version in templates/.github/workflows/inclusive-language.yml
+          ALEX_VERSION = '11.0.1'
+
           argument :path, type: :string, required: false, desc: 'Optional path of the file to test'
 
           desc 'This runs the inclusive language tests on this project'
@@ -20,7 +23,7 @@ module WayOfWorking
           end
 
           def prep_and_run_alex
-            command = ['npx', 'alex', '--why']
+            command = ['npx', '--yes', "alex@#{ALEX_VERSION}", '--why']
             # Configure alex to only test a specific file or folder, if defined
             command << path if path
 

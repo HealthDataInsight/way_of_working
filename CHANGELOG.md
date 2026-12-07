@@ -40,6 +40,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Rake tasks:** `way_of_working/tasks` loads `audit_gems.rake` from its own path, not `$LOAD_PATH`, so another gem can't replace it.
 - **GitHub Audit:** the MADR, Inclusive Language and Semantic Versioning rules now require their template files to match exactly. Before, a repo passed if the template appeared anywhere in the file, so content such as an extra workflow job could be added around it. Repos that changed these files will now fail until they rerun the feature's `init`.
 - **GitHub Audit:** `audit_github` fails when its filters match no repository or rule, instead of reporting success without checking anything.
+- **Inclusive Language:** the generated workflow runs a pinned `alex@11.0.1` instead of the latest release from npm, so a compromised alex release can't run in every repo that uses the feature. Its token can only read the repo's contents (was `read-all`), and checkout no longer leaves the token on disk while alex runs. `way_of_working exec inclusive_language` runs the same pinned version locally.
+- **Inclusive Language:** the generated workflow now runs on pull requests, including from forks, and on pushes to `main`. Before, it ran only on pushes, so pull requests from forks were never checked. Existing repos will fail the GitHub audit rule until they rerun `way_of_working init inclusive_language`.
+- **Inclusive Language:** the README badge is only added when the git remote is a github.com HTTPS or SSH URL with a valid owner and repo name, so a crafted remote can't write extra Markdown into the README.
 
 ## [2.2.0] - 2026-11-25
 
