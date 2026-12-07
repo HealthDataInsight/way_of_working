@@ -24,6 +24,21 @@ module WayOfWorking
                         '.alexrc is missing or does not match the template'], rule.errors
         end
 
+        def test_fails_when_content_is_added_around_a_template
+          workflow = '.github/workflows/inclusive-language.yml'
+          tampered = "#{File.read(GithubAuditRule.source_root.join(workflow))}  backdoor:\n    runs-on: ubuntu-latest\n"
+          rule = audit(workflow => tampered)
+
+          assert_equal :failed, rule.status
+          assert_equal ["#{workflow} is missing or does not match the template"], rule.errors
+        end
+
+        def test_passes_with_crlf_line_endings_and_trailing_whitespace
+          rule = audit('.alexrc' => "#{File.read(GithubAuditRule.source_root.join('.alexrc')).gsub("\n", "\r\n")}\n\n")
+
+          assert_equal :passed, rule.status, rule.errors
+        end
+
         private
 
         def audit(overrides = {})

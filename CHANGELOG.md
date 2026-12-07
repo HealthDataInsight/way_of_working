@@ -8,16 +8,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **GitHub Audit:** plugin rules can call `repo_file_matches_source_file?(path)` to check a file is exactly the template, ignoring line endings and blank space at the end.
+- **GitHub Audit:** `source_root` is now inherited, so a plugin's shared base rule class can set it for all its rules.
+
 ### Changed
 
 - **Inclusive Language:** the generated workflow now uses `actions/checkout` v7.0.1 and `jdx/mise-action` v5.5.0, pinned to commit SHAs instead of tags. Existing repos will fail the GitHub audit rule until they rerun `way_of_working init inclusive_language`.
 - **Changelog:** generated changelogs now follow [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) (previously 1.0.0).
 
+### Deprecated
+
+- **GitHub Audit:** `repo_file_contains_source_file?` warns that it will be removed in 3.0. Use `repo_file_matches_source_file?`, or `repo_file_contains?(path, text)` for a deliberate partial match. The existing `valid?` deprecation notice now uses the same warning, on stderr.
+
 ### Fixed
+
+- **GitHub Audit:** `audit_github` no longer crashes on GitHub remotes without a `.git` suffix. It also reads SSH remotes, and with `--all` or `--name` it no longer needs this checkout to have a GitHub remote.
+- **GitHub Audit:** a GitHub API error while auditing a repo (e.g. a 403) fails that repo and the audit continues, instead of aborting the whole run. Hitting the rate limit stops the audit with a clear message. Each file is fetched once per rule, which cuts API calls.
 
 - **Changelog:** the generated `### Change` heading is now `### Changed`, as Keep a Changelog specifies.
 
 - **Changelog:** `way_of_working init changelog` no longer crashes with "Tag versions are not incremental over time" when a release candidate and its release share a commit, or a backported patch was tagged after a newer version. Releases are now ordered by version, not tag date, and pre-release tags (e.g. `v1.0.0-rc.1`) are left out.
+
+### Security
+
+- **GitHub Audit:** the MADR, Inclusive Language and Semantic Versioning rules now require their template files to match exactly. Before, a repo passed if the template appeared anywhere in the file, so content such as an extra workflow job could be added around it. Repos that changed these files will now fail until they rerun the feature's `init`.
+- **GitHub Audit:** `audit_github` fails when its filters match no repository or rule, instead of reporting success without checking anything.
 
 ## [2.2.0] - 2026-11-25
 

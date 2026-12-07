@@ -25,7 +25,7 @@ module WayOfWorking
               next
             end
 
-            @errors << "#{path} does not match the source template" unless repo_file_contains_source_file?(path)
+            @errors << "#{path} does not match the source template" unless repo_file_matches_source_file?(path)
           end
         end
       end
