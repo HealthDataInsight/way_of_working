@@ -12,14 +12,17 @@ module WayOfWorking
       module Rules
         # This is the base class for GitHub audit rules
         class Base
+          # Warns plugin rule authors (on stderr, with their call site) about rule API due to go in the next MAJOR
+          DEPRECATOR = ActiveSupport::Deprecation.new('3.0', 'way_of_working')
+
           attr_accessor :errors, :name, :rulesets, :warnings
           attr_reader :fix
 
           class << self
-            # Stores and return the source root for this class
+            # Stores and returns the source root for this class, inherited by subclasses
             def source_root(path = nil)
               @source_root = path if path
-              @source_root ||= nil
+              @source_root || (superclass.source_root if superclass.respond_to?(:source_root))
             end
           end
 
@@ -48,7 +51,8 @@ module WayOfWorking
 
           # Renaming to a predicate would break the plugin rule API (MAJOR version bump)
           def validate # rubocop:disable Naming/PredicateMethod
-            $stdout.puts "Rule#valid? has been deprecated, use \"validate\" in #{self.class.name}"
+            DEPRECATOR.warn("Defining valid? in #{self.class.name} is deprecated; define validate instead. " \
+                            "Support for valid? will be removed in way_of_working #{DEPRECATOR.deprecation_horizon}")
             valid?
           end
 
@@ -71,15 +75,47 @@ module WayOfWorking
 
           private
 
+          # Memoised per path, as rules often check a file exists and then its content
           def repo_file_contents(path)
-            response = @client.contents(@repo_name, path: path)
-            Base64.decode64(response.content).force_encoding('UTF-8')
-          rescue Octokit::NotFound
-            nil
+            @repo_file_contents ||= {}
+            return @repo_file_contents[path] if @repo_file_contents.key?(path)
+
+            @repo_file_contents[path] =
+              begin
+                response = @client.contents(@repo_name, path: path)
+                Base64.decode64(response.content).force_encoding('UTF-8')
+              rescue Octokit::NotFound
+                nil
+              end
           end
 
+          # True if the repo's file is the source template, ignoring line endings and trailing whitespace
+          def repo_file_matches_source_file?(path)
+            remote_content = repo_file_contents(path)
+            return false if remote_content.nil?
+
+            normalise_text(remote_content) == normalise_text(File.read(source_file_path(path)))
+          end
+
+          # Substring check: passes even if the repo adds content around the template.
           def repo_file_contains_source_file?(path)
-            repo_file_contains?(path, File.read(self.class.source_root.join(path)))
+            DEPRECATOR.deprecation_warning(
+              :repo_file_contains_source_file?,
+              'it passes files with content added around the template. Use repo_file_matches_source_file? ' \
+              'for an exact match, or repo_file_contains?(path, text) for a deliberate partial match'
+            )
+            repo_file_contains?(path, File.read(source_file_path(path)))
+          end
+
+          def source_file_path(path)
+            root = self.class.source_root
+            raise ArgumentError, "#{self.class.name || self.class} has no source_root" if root.nil?
+
+            root.join(path)
+          end
+
+          def normalise_text(text)
+            text.gsub("\r\n", "\n").rstrip
           end
 
           def repo_file_contains?(path, text)

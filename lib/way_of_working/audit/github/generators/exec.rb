@@ -80,7 +80,10 @@ module WayOfWorking
           end
 
           def check_github_organisation_remotes
-            abort(Rainbow("\nGitHub is not an upstream repository.").red) if github_organisation_remotes.empty?
+            # --all and --name don't use this checkout's remotes
+            unless options[:all] || options[:name] || github_organisation_remotes.any?
+              abort(Rainbow("\nGitHub is not an upstream repository.").red)
+            end
 
             # say("Limiting audit to #{path}\n", :yellow) if path
             say "\nRunning..."
@@ -127,18 +130,27 @@ module WayOfWorking
 
           def run_audit
             @audit_ok = true
+            @rules_checked = 0
             unarchived_repos.each do |repo|
               @auditor.audit(repo) do |rule|
                 id = Rules::Registry.id_for(rule.class, rule.name)
                 report(rule, id) if rule_selected?(rule, id)
               end
+            rescue Octokit::TooManyRequests
+              abort(Rainbow("\nGitHub API rate limit reached. Try again later, or use --name or --topic").red)
+            rescue Octokit::Error => e
+              # ponytail: an API error (e.g. a 403) skips the repo's remaining rules, not the whole run
+              say "  ❌ Error auditing #{repo.name}: #{e.class}"
+              @audit_ok = false
             end
           end
 
           def run_last
             say("\nTotal time taken: #{(Time.now - @start_time).to_i} seconds", :yellow)
 
-            if @audit_ok
+            if @rules_checked.zero?
+              abort(Rainbow("\nNothing was audited: no repository and rule matched the filters").red)
+            elsif @audit_ok
               say("\nGitHub audit succeeded!", :green)
             else
               abort(Rainbow("\nGitHub audit failed!").red)
@@ -162,6 +174,7 @@ module WayOfWorking
           end
 
           def report(rule, id)
+            @rules_checked += 1
             case rule.status
             when :not_applicable
               # Do nothing
@@ -194,17 +207,12 @@ module WayOfWorking
           # hosted on GitHub, for the given organisation
           def github_organisation_remotes
             @github_organisation_remotes ||= begin
-              all_remote_urls = ::Git.open('.').remotes.map(&:url)
-
-              organisation_remote_urls = all_remote_urls.select do |url|
-                url.start_with?("https://github.com/#{@github_organisation}")
-              end
-
-              organisation_remote_urls.map do |url|
-                matchdata = url.match(%r{\Ahttps://github.com/([^/]+)/([^/]+)\.git})
-
-                matchdata[2]
-              end
+              # HTTPS or SSH, with or without .git
+              org = Regexp.escape(@github_organisation)
+              remote_url = %r{\A(?:https://|ssh://git@|git@)github\.com[:/]#{org}/([^/]+?)(?:\.git)?/?\z}
+              ::Git.open('.').remotes.filter_map { |remote| remote.url.to_s[remote_url, 1] }
+            rescue ArgumentError # not a git checkout
+              []
             end
           end
         end

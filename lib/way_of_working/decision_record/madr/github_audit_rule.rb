@@ -19,11 +19,11 @@ module WayOfWorking
             ADR_TEMPLATE_PATH, '## Context and Problem Statement'
           )
 
-          unless repo_file_contains_source_file?(WOW_DOCUMENTATION_PATH)
+          unless repo_file_matches_source_file?(WOW_DOCUMENTATION_PATH)
             @errors << 'Stale or missing documentation for using MADR Decision Records'
           end
 
-          return if repo_file_contains_source_file?(DECISION_ZERO_PATH)
+          return if repo_file_matches_source_file?(DECISION_ZERO_PATH)
 
           @errors << 'No 0000-use-markdown-any-decision-records.md Decision Record found'
         end
