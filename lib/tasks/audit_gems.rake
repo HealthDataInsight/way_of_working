@@ -12,10 +12,10 @@ namespace :audit do
   task :gems do
     require 'digest'
     require 'git'
-    require 'highline/import'
     require 'json'
     require 'nokogiri'
     require 'open-uri'
+    require 'rainbow'
 
     git_base = Git.open('.')
     git_user_name = git_base.config('user.name')
@@ -36,22 +36,28 @@ namespace :audit do
         published_checksum = api_result['sha']
 
         if api_result['yanked'] == true
-          puts HighLine.new.color("Yanked Version: #{path} (#{api_url})", :red)
+          puts Rainbow("Yanked Version: #{path} (#{api_url})").red
           failed = true
         elsif published_checksum == file_digest
-          release = git_base.log.object(path).to_s
+          release = git_base.log(1).path(path).first&.sha
+          if release.nil?
+            puts Rainbow("Not Committed: #{path}").yellow
+            next
+          end
 
-          system "bundle exec rake audit:safe release='#{release}' file='#{path}' " \
-                 "reviewed_by='#{git_user_name}' " \
-                 "comments='Checksum matches published version on rubygems.org (#{file_digest})'"
+          # argv form: no shell, so quotes in user.name or the filename stay literal
+          safe = system('bundle', 'exec', 'rake', 'audit:safe',
+                        "release=#{release}", "file=#{path}", "reviewed_by=#{git_user_name}",
+                        "comments=Checksum matches published version on rubygems.org (#{file_digest})")
+          failed = true unless safe
         else
-          puts HighLine.new.color("Digest Mismatch: #{path} (#{api_url})", :red)
-          puts HighLine.new.color("Published Digest: #{published_checksum}", :red)
-          puts HighLine.new.color("File Digest: #{file_digest}", :red)
+          puts Rainbow("Digest Mismatch: #{path} (#{api_url})").red
+          puts Rainbow("Published Digest: #{published_checksum}").red
+          puts Rainbow("File Digest: #{file_digest}").red
           failed = true
         end
       rescue OpenURI::HTTPError
-        puts HighLine.new.color("Not Found: #{path} (#{api_url})", :yellow)
+        puts Rainbow("Not Found: #{path} (#{api_url})").yellow
       end
     end
 

@@ -15,9 +15,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Rake tasks:** `require 'way_of_working/tasks'` no longer aborts a host Rakefile that doesn't have `ndr_dev_support` or `rubocop`. It skips those tasks with a warning. `audit:gems` uses `rainbow` instead of the undeclared `highline`.
+
 - **Changelog:** the generated `### Change` heading is now `### Changed`, as Keep a Changelog specifies.
 
 - **Changelog:** `way_of_working init changelog` no longer crashes with "Tag versions are not incremental over time" when a release candidate and its release share a commit, or a backported patch was tagged after a newer version. Releases are now ordered by version, not tag date, and pre-release tags (e.g. `v1.0.0-rc.1`) are left out.
+
+### Security
+
+- **Rake tasks:** `rake audit:gems` no longer passes `git config user.name` or the gem path through a shell, so a crafted name can't run commands. It also records a single commit SHA as the release, and it fails if `audit:safe` fails.
+- **Rake tasks:** `way_of_working/tasks` loads `audit_gems.rake` from its own path, not `$LOAD_PATH`, so another gem can't replace it.
 
 ## [2.2.0] - 2026-11-25
 
