@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Inclusive Language:** the generated workflow now uses `actions/checkout` v7.0.1 and `jdx/mise-action` v5.5.0, pinned to commit SHAs instead of tags. Existing repos will fail the GitHub audit rule until they rerun `way_of_working init inclusive_language`.
 - **Changelog:** generated changelogs now follow [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) (previously 1.0.0).
+- **Decision Records:** `way_of_working new decision_record` filenames now keep only letters and digits from the title, joined by dashes, e.g. "Use Ruby 3.4" gives `use-ruby-3-4` (was `use-ruby-3.4`). A title with no letters or digits is rejected. To revoke a record created by an earlier version, pass a title that gives its filename.
 
 ### Deprecated
 
@@ -42,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Inclusive Language:** the generated workflow runs a pinned `alex@11.0.1` instead of the latest release from npm, so a compromised alex release can't run in every repo that uses the feature. Its token can only read the repo's contents (was `read-all`), and checkout no longer leaves the token on disk while alex runs. `way_of_working exec inclusive_language` runs the same pinned version locally.
 - **Inclusive Language:** the generated workflow now runs on pull requests, including from forks, and on pushes to `main`. Before, it ran only on pushes, so pull requests from forks were never checked. Existing repos will fail the GitHub audit rule until they rerun `way_of_working init inclusive_language`.
 - **Inclusive Language:** the README badge is only added when the git remote is a github.com HTTPS or SSH URL with a valid owner and repo name, so a crafted remote can't write extra Markdown into the README.
+- **Decision Records:** a decision record title can no longer write a file outside `docs/decisions` (e.g. a title containing `../`, or `/` as in "Use HTTP/2"), or call methods on the generator through Thor's `%method%` filename expansion.
 
 ## [2.2.0] - 2026-11-25
 

@@ -59,8 +59,13 @@ module WayOfWorking
             format('%04d', last_number + 1)
           end
 
+          # Only letters and digits survive, so a title can't add path segments
+          # ("/", "..") or Thor's %method% filename expansion ("%") to the destination
           def dashed_name
-            name.downcase.gsub(/[\s_()]/, '-').gsub(/-+/, '-')
+            slug = name.downcase.gsub(/[^[:alnum:]]+/, '-').delete_prefix('-').delete_suffix('-')
+            raise Thor::Error, "Decision record title '#{name}' has no letters or digits" if slug.empty?
+
+            slug
           end
         end
       end
