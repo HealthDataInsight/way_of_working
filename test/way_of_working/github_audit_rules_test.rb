@@ -10,6 +10,7 @@ module WayOfWorking
       code_of_conduct/contributor_covenant
       decision_record/madr
       inclusive_language/alex
+      project_management/card_epic_job_story
       pull_request_template/hdi
       versioning/semver
     ].freeze
