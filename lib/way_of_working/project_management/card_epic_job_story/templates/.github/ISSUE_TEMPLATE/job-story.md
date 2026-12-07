@@ -1,7 +1,6 @@
 ---
 name: Job Story
 about: Create a Job Story to propose a change or describe a new feature
-title: ''
 labels: job-story
 assignees: ''
 ---
@@ -22,7 +21,7 @@ When I'm returning to the online store and want to find a previously viewed prod
 I want to quickly search through my recent product viewing history,
 So I can find and purchase items I've previously considered without having to browse through multiple categories again.
 
-See <https://jtbd.info/replacing-the-user-story-with-the-job-story-af7cdee10c27> for more details.
+See <https://www.intercom.com/blog/using-job-stories-design-features-ui-ux/> for more details.
 -->
 
 <!-- This is an optional element. Feel free to remove. -->

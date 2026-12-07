@@ -327,7 +327,7 @@ The gem is available as open source under the terms of the [MIT License](https:/
 [alex]:https://alexjs.com
 [Contributor Covenant v3]: https://www.contributor-covenant.org/version/3/0/code_of_conduct/
 [keepachangelog v1.1]: https://keepachangelog.com/en/1.1.0/
-[Job Story]: https://jtbd.info/replacing-the-user-story-with-the-job-story-af7cdee10c27
+[Job Story]: https://www.intercom.com/blog/using-job-stories-design-features-ui-ux/
 [MADR v3]: https://adr.github.io/madr/
 [MegaLinter]: https://megalinter.io/
 [RuboCop]: https://rubocop.org

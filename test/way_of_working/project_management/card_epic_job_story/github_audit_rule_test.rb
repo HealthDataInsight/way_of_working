@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require 'test_helper'
-require 'octokit'
 require 'way_of_working/project_management/card_epic_job_story/github_audit_rule'
 
 module WayOfWorking
@@ -26,13 +25,12 @@ module WayOfWorking
         private
 
         def audit(overrides = {})
-          client = mock
+          rule = GithubAuditRule.new(mock, 'rule', stub(full_name: 'org/repo'), nil)
           GithubAuditRule::SOURCE_FILES.each do |path|
             content = overrides.fetch(path) { File.read(GithubAuditRule.source_root.join(path)) }
-            expectation = client.stubs(:contents).with('org/repo', path: path)
-            content ? expectation.returns(stub(content: Base64.encode64(content))) : expectation.raises(Octokit::NotFound)
+            rule.stubs(:repo_file_contents).with(path).returns(content)
           end
-          GithubAuditRule.new(client, 'rule', stub(full_name: 'org/repo', default_branch: 'main'), nil)
+          rule
         end
       end
     end
