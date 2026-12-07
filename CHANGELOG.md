@@ -3,10 +3,45 @@
 
 All notable changes to this project will be documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Added
+
+- **GitHub Audit:** plugin rules can call `repo_file_matches_source_file?(path)` to check a file is exactly the template, ignoring line endings and blank space at the end.
+- **GitHub Audit:** `source_root` is now inherited, so a plugin's shared base rule class can set it for all its rules.
+
+### Changed
+
+- **Inclusive Language:** the generated workflow now uses `actions/checkout` v7.0.1 and `jdx/mise-action` v5.5.0, pinned to commit SHAs instead of tags. Existing repos will fail the GitHub audit rule until they rerun `way_of_working init inclusive_language`.
+- **Changelog:** generated changelogs now follow [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) (previously 1.0.0).
+
+### Deprecated
+
+- **GitHub Audit:** `repo_file_contains_source_file?` warns that it will be removed in 3.0. Use `repo_file_matches_source_file?`, or `repo_file_contains?(path, text)` for a deliberate partial match.
+- **GitHub Audit:** support for rules that define `valid?` instead of `validate` will be removed in 3.0. The existing notice now gives that version and goes to stderr, like other deprecation warnings.
+
+### Fixed
+
+- **Rake tasks:** `require 'way_of_working/tasks'` no longer aborts a project's Rakefile when the project doesn't have `ndr_dev_support` or `rubocop`. It skips those tasks with a warning. `audit:gems` uses `rainbow` instead of the undeclared `highline`.
+- **GitHub Audit:** `audit_github` no longer crashes on GitHub remotes without a `.git` suffix. It also reads SSH remotes, and with `--all` or `--name` it no longer needs this checkout to have a GitHub remote.
+- **GitHub Audit:** a GitHub API error while auditing a repo (e.g. a 403) fails that repo and the audit continues, instead of aborting the whole run. Hitting the rate limit stops the audit with a clear message. Each file is fetched once per rule, which cuts API calls.
+
+- **Changelog:** the generated `### Change` heading is now `### Changed`, as Keep a Changelog specifies.
+
+- **Changelog:** `way_of_working init changelog` no longer crashes with "Tag versions are not incremental over time" when a release candidate and its release share a commit, or a backported patch was tagged after a newer version. Releases are now ordered by version, not tag date, and pre-release tags (e.g. `v1.0.0-rc.1`) are left out.
+
+### Security
+
+- **Rake tasks:** `rake audit:gems` no longer passes `git config user.name` or the gem path through a shell, so a crafted name can't run commands. It also records a single commit SHA as the release, and it fails if `audit:safe` fails.
+- **Rake tasks:** `way_of_working/tasks` loads `audit_gems.rake` from its own path, not `$LOAD_PATH`, so another gem can't replace it.
+- **GitHub Audit:** the MADR, Inclusive Language and Semantic Versioning rules now require their template files to match exactly. Before, a repo passed if the template appeared anywhere in the file, so content such as an extra workflow job could be added around it. Repos that changed these files will now fail until they rerun the feature's `init`.
+- **GitHub Audit:** `audit_github` fails when its filters match no repository or rule, instead of reporting success without checking anything.
+- **Inclusive Language:** the generated workflow runs a pinned `alex@11.0.1` instead of the latest release from npm, so a compromised alex release can't run in every repo that uses the feature. Its token can only read the repo's contents (was `read-all`), and checkout no longer leaves the token on disk while alex runs. `way_of_working exec inclusive_language` runs the same pinned version locally.
+- **Inclusive Language:** the generated workflow now runs on pull requests, including from forks, and on pushes to `main`. Before, it ran only on pushes, so pull requests from forks were never checked. Existing repos will fail the GitHub audit rule until they rerun `way_of_working init inclusive_language`.
+- **Inclusive Language:** the README badge is only added when the git remote is a github.com HTTPS or SSH URL with a valid owner and repo name, so a crafted remote can't write extra Markdown into the README.
 
 ## [2.2.0] - 2026-11-25
 
@@ -91,7 +126,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added Keep a Changelog with generator command
 - Added GitHub Pages documentation site
 
-### Change
+### Changed
 
 - Switched from a Rails Engine to (nearly) vanilla Thor, to support non-rails projects
 - Switched to a cached copy of the Code of Conduct

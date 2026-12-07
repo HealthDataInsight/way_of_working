@@ -19,7 +19,7 @@ module WayOfWorking
 
         def validate
           SOURCE_FILES.each do |path|
-            @errors << "#{path} is missing or does not match the template" unless repo_file_contains_source_file?(path)
+            @errors << "#{path} is missing or does not match the template" unless repo_file_matches_source_file?(path)
           end
 
           @errors << 'Default branch is named "master"' if @repo.default_branch == 'master'

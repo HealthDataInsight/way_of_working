@@ -21,7 +21,7 @@ module WayOfWorking
             mock_git.stubs(:remotes).returns([
                                                stub(url: 'https://github.com/test_org/test_repo.git')
                                              ])
-            Git.stubs(:open).returns(mock_git)
+            ::Git.stubs(:open).returns(mock_git)
           end
 
           teardown do
@@ -313,7 +313,74 @@ module WayOfWorking
             assert_match(/Unknown tag: nope\. Valid tags: .*way_of_working/, err)
           end
 
+          test 'github_organisation_remotes reads HTTPS and SSH remotes with or without .git' do
+            urls = %w[https://github.com/test_org/plain https://github.com/test_org/dotgit.git
+                      git@github.com:test_org/scp.git ssh://git@github.com/test_org/ssh
+                      https://github.com/test_org_other/not_ours.git https://gitlab.com/test_org/elsewhere.git]
+            ::Git.stubs(:open).returns(stub(remotes: urls.map { |url| stub(url: url) }))
+
+            assert_equal %w[plain dotgit scp ssh], build_generator({}).send(:github_organisation_remotes)
+          end
+
+          test 'github_organisation_remotes is empty outside a git checkout' do
+            ::Git.stubs(:open).raises(ArgumentError)
+
+            assert_empty build_generator({}).send(:github_organisation_remotes)
+          end
+
+          test 'check_github_organisation_remotes does not need a GitHub remote with --all or --name' do
+            ::Git.stubs(:open).returns(stub(remotes: []))
+
+            capture_io do
+              build_generator(all: true).check_github_organisation_remotes
+              build_generator(name: %w[repo]).check_github_organisation_remotes
+              assert_raises(SystemExit) { build_generator({}).check_github_organisation_remotes }
+            end
+          end
+
+          test 'run_audit reports an API error for one repo and carries on' do
+            generator = build_generator({})
+            generator.instance_variable_set(:@repositories, [audit_repo('broken'), audit_repo('fine')])
+            auditor = stub
+            auditor.stubs(:audit).with { |repo| repo.name == 'broken' }.raises(Octokit::Forbidden)
+            auditor.stubs(:audit).with { |repo| repo.name == 'fine' }.
+              yields(stub(name: 'Fine', tags: [], status: :passed))
+            generator.instance_variable_set(:@auditor, auditor)
+            Rules::Registry.stubs(:id_for).returns('fine/rule')
+
+            out = capture_io { generator.run_audit }.first
+
+            assert_match(/Error auditing broken: Octokit::Forbidden/, out)
+            assert_match(/Passed Fine/, out)
+            assert_equal false, generator.instance_variable_get(:@audit_ok)
+          end
+
+          test 'run_audit aborts with a clear message when rate limited' do
+            generator = build_generator({})
+            generator.instance_variable_set(:@repositories, [audit_repo('test_repo')])
+            generator.instance_variable_set(:@auditor, stub.tap { |a| a.stubs(:audit).raises(Octokit::TooManyRequests) })
+
+            _, err = capture_io { assert_raises(SystemExit) { generator.run_audit } }
+
+            assert_match(/rate limit reached/, err)
+          end
+
+          test 'run_last fails when no repository and rule matched the filters' do
+            generator = build_generator(name: %w[typo])
+            generator.instance_variable_set(:@repositories, [])
+            generator.start_timer
+            capture_io { generator.run_audit }
+
+            _, err = capture_io { assert_raises(SystemExit) { generator.run_last } }
+
+            assert_match(/Nothing was audited/, err)
+          end
+
           private
+
+          def audit_repo(name)
+            repo(name, private?: false, description: '', language: '', topics: [])
+          end
 
           def repo(name, **attributes)
             stub(name: name, archived?: false, **attributes)
@@ -337,8 +404,7 @@ module WayOfWorking
           # Runs the audit over one repo whose auditor yields these rules, and returns the output
           def audit_output(options, *rules)
             generator = build_generator(options)
-            generator.instance_variable_set(:@repositories, [repo('test_repo', private?: false, description: '',
-                                                                               language: '', topics: [])])
+            generator.instance_variable_set(:@repositories, [audit_repo('test_repo')])
             auditor = stub
             auditor.stubs(:audit).multiple_yields(*rules.map { |rule| [rule] })
             generator.instance_variable_set(:@auditor, auditor)

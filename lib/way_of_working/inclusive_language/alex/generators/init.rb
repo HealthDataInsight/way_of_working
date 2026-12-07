@@ -13,6 +13,13 @@ module WayOfWorking
 
           include Thor::Actions
 
+          # A github.com HTTPS or SSH remote, capturing a valid GitHub owner/repo (without .git)
+          GITHUB_REMOTE = %r{
+            \A(?:https://|ssh://git@|git@)github\.com[:/]
+            ([A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/[A-Za-z0-9._-]{1,100}?)
+            (?:\.git)?/?\z
+          }x
+
           source_root WayOfWorking.root.join('lib', 'way_of_working', 'inclusive_language', 'alex', 'templates')
 
           def copy_inclusive_language_github_workflow_action
@@ -44,13 +51,17 @@ module WayOfWorking
 
           private
 
-          # Returns e.g. https://github.com/org/repo, or nil if there is no GitHub remote
+          # Returns e.g. https://github.com/org/repo, or nil if there is no GitHub remote.
+          # The remote comes from the repo's .git/config, so anything else is rejected
+          # rather than written into the README.
           def github_url
+            return @github_url if defined?(@github_url)
+
             remote_url = ::WayOfWorking::Git::RepoReader.new(::Git.open(destination_root)).likely_upstream_remote_url
-            repo = remote_url&.match(%r{github\.com[:/]([^/]+/[^/]+?)/?\z})&.[](1)
-            "https://github.com/#{repo}" if repo
+            repo = remote_url.to_s[GITHUB_REMOTE, 1]
+            @github_url = ("https://github.com/#{repo}" if repo)
           rescue ArgumentError
-            nil
+            @github_url = nil
           end
         end
       end
