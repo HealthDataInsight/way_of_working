@@ -20,10 +20,6 @@ file safety:
     comments:
     reviewed_by: timgentry
     safe_revision: 0bec387ac06b7a038870c559989d766af2eeedd9
-  ".github/linters/.markdown-link-check.json":
-    comments:
-    reviewed_by: timgentry
-    safe_revision: f45978a11633b5cfe794ee8fd11b3e0135a99586
   ".github/linters/.stylelintrc.json":
     comments:
     reviewed_by: timgentry

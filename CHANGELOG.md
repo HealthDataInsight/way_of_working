@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Rake tasks:** `require 'way_of_working/tasks'` no longer aborts a project's Rakefile when the project doesn't have `ndr_dev_support` or `rubocop`. It skips those tasks with a warning. `audit:gems` uses `rainbow` instead of the undeclared `highline`.
 - **Rake tasks:** `rake audit:gems` reads each gem's name, version and platform from the gem itself rather than its filename, so native gems such as `x86_64-linux-musl` ones are checked against the right release, and unusual filenames no longer crash it.
 - **GitHub Audit:** `audit_github` no longer crashes on GitHub remotes without a `.git` suffix. It also reads SSH remotes, and with `--all` or `--name` it no longer needs this checkout to have a GitHub remote.
+- **Decision Records:** the generated `docs/way_of_working/decision-records.md` links "Way of Working CLI" to the gem's usage docs. It linked to `docs/cli.md`, which isn't generated.
 - **GitHub Audit:** a GitHub API error while auditing a repo (e.g. a 403) fails that repo and the audit continues, instead of aborting the whole run. Hitting the rate limit stops the audit with a clear message. Each file is fetched once per rule, which cuts API calls.
 
 - **Changelog:** the generated `### Change` heading is now `### Changed`, as Keep a Changelog specifies.
@@ -56,7 +57,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **CLI:** added bash and zsh Tab completion of commands and options, including those from plugins. Enable it with `eval "$(way_of_working completion zsh)"` (or `bash`).
-- **GitHub Audit:** added `--rule` and `--tag` to run (and `--fix`) only the named audit rules or rules with a given tag, e.g. `--rule versioning/semver` or `--tag cis_level1`, and `--list-rules` to list the rule IDs and tags. Each audit result line now shows its rule ID, e.g. `Passed Semantic Versioning (versioning/semver)`. Plugins can give their rules shorter IDs by overriding `Rules::Base.rule_id`.
+- **GitHub Audit:** added `--rule` and `--tag` to run (and `--fix`) only the named audit rules or rules with a given tag, e.g. `--rule versioning/semver` or `--tag cis_level1`, and `--list-rules` to list rule IDs and tags. Each result line now shows its rule ID, e.g. `Passed Semantic Versioning (versioning/semver)`. Plugins can give their rules shorter IDs by overriding `Rules::Base.rule_id`.
 - **Config:** added `way_of_working config get`/`set` for persisting values (e.g. the Code of Conduct contact method) in `~/.config/way_of_working/config.yaml`, namespaced by dotted feature keys. `--contact-method` now falls back to the stored value and offers to remember a newly-provided one.
 - **Inclusive Language:** `way_of_working init inclusive_language` now adds its GitHub Actions status badge to the README badge panel (created by `init readme_badge`) when the project has a GitHub remote.
 
