@@ -13,10 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Project Management:** Epic and Job Story GitHub issue templates and project management documentation, ported from the `way_of_working-project_management-card_epic_job_story` plugin. Opt in with `require 'way_of_working/project_management/card_epic_job_story'`, then run `way_of_working init project_management`. Its GitHub audit rule also checks for the `epic` and `job-story` labels the templates apply, and creates them with `--fix`.
 - **GitHub Audit:** plugin rules can call `repo_file_matches_source_file?(path)` to check a file is exactly the template, ignoring line endings and blank space at the end.
 - **GitHub Audit:** `source_root` is now inherited, so a plugin's shared base rule class can set it for all its rules.
+- **GitHub Audit:** Code of Conduct, Decision Records, Pull Request Template, Versioning and README Badge can now be fixed with `--fix`, the same way as Inclusive Language — by re-running the feature's own `init` generator against a scratch clone and opening a pull request with whatever it wrote or changed.
 
 ### Changed
 
-- **GitHub Audit:** Code of Conduct, Decision Records, Pull Request Template, Versioning and README Badge can now be fixed with `--fix`, the same way as Inclusive Language — by re-running the feature's own `init` generator against a scratch clone and opening a pull request with whatever it wrote or changed.
 - **Inclusive Language:** the generated workflow now uses `actions/checkout` v7.0.1 and `jdx/mise-action` v5.5.0, pinned to commit SHAs instead of tags. Existing repos will fail the GitHub audit rule until they rerun `way_of_working init inclusive_language`.
 - **Changelog:** generated changelogs now follow [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) (previously 1.0.0).
 - **Decision Records:** `way_of_working new decision_record` filenames now keep only letters and digits from the title, joined by dashes, e.g. "Use Ruby 3.4" gives `use-ruby-3-4` (was `use-ruby-3.4`). A title with no letters or digits is rejected. To revoke a record created by an earlier version, pass a title that gives its filename.
