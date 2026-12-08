@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **GitHub Audit:** Code of Conduct, Decision Records, Pull Request Template, Versioning and README Badge can now be fixed with `--fix`, the same way as Inclusive Language — by re-running the feature's own `init` generator against a scratch clone and opening a pull request with whatever it wrote or changed.
 - **Inclusive Language:** the generated workflow now uses `actions/checkout` v7.0.1 and `jdx/mise-action` v5.5.0, pinned to commit SHAs instead of tags. Existing repos will fail the GitHub audit rule until they rerun `way_of_working init inclusive_language`.
 - **Changelog:** generated changelogs now follow [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) (previously 1.0.0).
 
@@ -47,7 +48,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **Audit:** `exec audit_github --fix` can now open a pull request to fix a failing rule instead of only reporting it. Fixing works by cloning the repository into a scratch directory, re-running the relevant feature's `init` generator there, and committing whatever it wrote/changed onto a `way-of-working/fix/*` branch (re-running the fix is safe — an existing open pull request is left alone rather than duplicated). Inclusive Language is the first rule wired up this way. Keep a Changelog can only be fixed when run against a local checkout of the repository being audited (even under `--all`, since that may include the repo you're sitting in), because generating its content needs the repository's full git history, not just its files — otherwise the rule's error tells you to run `way_of_working init changelog` locally instead.
 - **CLI:** added bash and zsh Tab completion of commands and options, including those from plugins. Enable it with `eval "$(way_of_working completion zsh)"` (or `bash`).
 - **GitHub Audit:** added `--rule` and `--tag` to run (and `--fix`) only the named audit rules or rules with a given tag, e.g. `--rule versioning/semver` or `--tag cis_level1`, and `--list-rules` to list the rule IDs and tags. Each audit result line now shows its rule ID, e.g. `Passed Semantic Versioning (versioning/semver)`. Plugins can give their rules shorter IDs by overriding `Rules::Base.rule_id`.
 - **Config:** added `way_of_working config get`/`set` for persisting values (e.g. the Code of Conduct contact method) in `~/.config/way_of_working/config.yaml`, namespaced by dotted feature keys. `--contact-method` now falls back to the stored value and offers to remember a newly-provided one.
@@ -55,6 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Audit:** built-in GitHub audit rules can now use `--fix` to open a pull request fixing a failing rule, instead of only reporting it. Fixing works by cloning the repository into a scratch directory, re-running the relevant feature's `init` generator there, and committing whatever it wrote/changed onto a `way-of-working/fix/*` branch (re-running the fix is safe — an existing open pull request is left alone rather than duplicated). Inclusive Language is the first built-in rule wired up this way. Keep a Changelog can only be fixed when run against a local checkout of the repository being audited (even under `--all`, since that may include the repo you're sitting in), because generating its content needs the repository's full git history, not just its files — otherwise the rule's error tells you to run `way_of_working init changelog` locally instead.
 - **Inclusive Language:** the GitHub audit rule now checks that the workflow, `.alexignore`, `.alexrc` and documentation files match the templates, instead of only checking for a workflow named "Inclusive Language".
 - **Code of Conduct:** upgraded Contributor Covenant 2.1 → 3 in place; `code_of_conduct/contributor_covenant` now generates v3 and v2.1 is no longer available. The GitHub audit rule now fails repos still on an older version.
 

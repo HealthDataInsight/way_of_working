@@ -12,6 +12,14 @@ module WayOfWorking
           @errors << 'No Contributor Covenant code of conduct found' unless code_of_conduct?
         end
 
+        def fixable?
+          true
+        end
+
+        def fix_kind
+          :pr
+        end
+
         private
 
         def code_of_conduct?
@@ -22,6 +30,12 @@ module WayOfWorking
           decoded_content.match?(/^# Contributor Covenant 3(\.\d+)* Code of Conduct$/)
         rescue Octokit::NotFound
           false
+        end
+
+        # The contact method falls back to the stored config (see Generators::Init#contact_method);
+        # not passing it here means a missing value raises a clean Thor::Error rather than prompting.
+        def fix_file_contents
+          run_init_generator(Generators::Init)
         end
       end
 

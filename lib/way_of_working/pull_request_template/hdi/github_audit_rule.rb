@@ -12,6 +12,14 @@ module WayOfWorking
           @errors << 'No Way of Working Pull Request template found' unless pull_request_template?
         end
 
+        def fixable?
+          true
+        end
+
+        def fix_kind
+          :pr
+        end
+
         private
 
         def pull_request_template?
@@ -21,6 +29,10 @@ module WayOfWorking
           decoded_content.include?('## Screenshots (optional)')
         rescue Octokit::NotFound
           false
+        end
+
+        def fix_file_contents
+          run_init_generator(Generators::Init)
         end
       end
 

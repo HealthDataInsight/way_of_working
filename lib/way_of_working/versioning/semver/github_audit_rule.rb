@@ -16,6 +16,14 @@ module WayOfWorking
           )
         end
 
+        def fixable?
+          true
+        end
+
+        def fix_kind
+          :pr
+        end
+
         private
 
         def validate_repo_file_contains_source_file(*paths)
@@ -27,6 +35,10 @@ module WayOfWorking
 
             @errors << "#{path} does not match the source template" unless repo_file_matches_source_file?(path)
           end
+        end
+
+        def fix_file_contents
+          run_init_generator(Generators::Init)
         end
       end
 
