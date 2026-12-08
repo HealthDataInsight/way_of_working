@@ -14,4 +14,7 @@ exclude = [
   # docs/way_of_working/code-linting/linters.md links megalinter.io ~66 times,
   # which gets throttled (503) from CI runners.
   "^https://megalinter\\.io/",
+  # Generator templates link relative to the project they are generated into,
+  # so their local links can only resolve there.
+  "^file://.*/lib/way_of_working/.*/templates/",
 ]
