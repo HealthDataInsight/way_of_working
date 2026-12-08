@@ -23,7 +23,7 @@ module WayOfWorking
           # Thor only skips an insert whose exact text (version included) is already there,
           # so refresh the existing badge instead of stacking a new holder.
           readme = File.join(destination_root, 'README.md')
-          if behavior == :invoke && File.read(readme).include?(MAIN_HOLDER_START_TAG)
+          if behavior == :invoke && File.exist?(readme) && File.read(readme).include?(MAIN_HOLDER_START_TAG)
             return gsub_file('README.md', /^#{MAIN_HOLDER_START_TAG}\n.*$/) do
               "#{MAIN_HOLDER_START_TAG}\n#{main_badge}"
             end

@@ -18,7 +18,8 @@ module WayOfWorking
 
     test 'init and new with --pretend leave the destination untouched' do
       Dir.mktmpdir do |dir|
-        [%w[init decision_record --pretend], %w[new decision_record Foo --pretend]].each do |args|
+        [%w[init decision_record --pretend], %w[new decision_record Foo --pretend],
+         %w[init all --pretend]].each do |args|
           stdout, stderr, status = Open3.capture3(RbConfig.ruby, "-I#{File.expand_path('../../lib', __dir__)}",
                                                   '-rway_of_working', '-rway_of_working/decision_record/madr', EXE, *args, chdir: dir)
 

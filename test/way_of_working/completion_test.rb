@@ -18,7 +18,8 @@ module WayOfWorking
     end
 
     def test_options_once_a_command_is_typed
-      assert_equal ['--contact-method'], Completion.candidates(['init', 'all', ''])
+      assert_equal %w[--contact-method --force --pretend --quiet --skip -f -p -q -s],
+                   Completion.candidates(['init', 'all', ''])
       assert_equal ['--contact-method'], Completion.candidates(%w[init all --contact-method x --c])
     end
 
