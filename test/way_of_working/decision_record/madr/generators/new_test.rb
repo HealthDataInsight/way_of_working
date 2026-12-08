@@ -52,6 +52,14 @@ module WayOfWorking
             end
           end
 
+          test 'title with non-ASCII letters is shown in the record' do
+            run_generator ['Café Über']
+
+            assert_file 'docs/decisions/0000-café-über.md' do |content|
+              assert_match('# Café Über', content)
+            end
+          end
+
           test 'title cannot write outside docs/decisions' do
             run_generator ['../../../../../tmp/pwned']
 
