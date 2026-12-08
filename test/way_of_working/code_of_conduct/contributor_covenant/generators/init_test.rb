@@ -1,4 +1,5 @@
 require 'test_helper'
+require 'way_of_working/code_of_conduct/contributor_covenant'
 require 'tmpdir'
 
 module WayOfWorking
@@ -47,6 +48,14 @@ module WayOfWorking
             Init.any_instance.expects(:yes?).never
 
             run_generator %w[--contact-method foo@bar.com]
+          end
+
+          test 'does not offer to remember a contact method with --pretend' do
+            Init.any_instance.expects(:yes?).never
+
+            run_generator %w[--contact-method foo@bar.com --pretend]
+
+            assert_no_file 'CODE_OF_CONDUCT.md'
           end
 
           test 'COC file is created and revoked' do

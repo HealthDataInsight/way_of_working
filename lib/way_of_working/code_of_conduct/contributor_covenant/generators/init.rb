@@ -54,6 +54,7 @@ module WayOfWorking
 
           def offer_to_remember_contact_method
             return unless options['contact_method']
+            return if options[:pretend]
             return if options['contact_method'] == ::WayOfWorking::Config.get(CONTACT_METHOD_CONFIG_KEY)
 
             question = "Remember '#{options['contact_method']}' as your code of conduct contact method " \
