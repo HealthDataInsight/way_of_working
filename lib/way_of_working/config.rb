@@ -2,6 +2,7 @@
 
 require 'yaml'
 require 'pathname'
+require 'thor'
 
 module WayOfWorking
   # Reads and writes ~/.config/way_of_working/config.yaml (or
@@ -12,9 +13,12 @@ module WayOfWorking
   # features (e.g. a security contact) can coexist.
   module Config
     class << self
+      # An empty or relative XDG_CONFIG_HOME is ignored, as the XDG spec requires, so the
+      # config is never read from (or written to) a path relative to the current directory
       def path
-        Pathname.new(ENV.fetch('XDG_CONFIG_HOME', File.join(Dir.home, '.config'))).
-          join('way_of_working', 'config.yaml')
+        xdg = Pathname.new(ENV['XDG_CONFIG_HOME'].to_s)
+        base = xdg.absolute? ? xdg : Pathname.new(Dir.home).join('.config')
+        base.join('way_of_working', 'config.yaml')
       end
 
       def get(dotted_key)
@@ -24,7 +28,16 @@ module WayOfWorking
       def set(dotted_key, value)
         keys = dotted_key.to_s.split('.')
         data = load_file
-        keys[0..-2].reduce(data) { |node, key| node[key] ||= {} }[keys[-1]] = value
+        raise Thor::Error, "#{path} doesn't contain key/value pairs, so it can't be updated" unless data.is_a?(Hash)
+
+        node = keys[0..-2].each_with_index.reduce(data) do |parent, (key, index)|
+          parent[key] ||= {}
+          next parent[key] if parent[key].is_a?(Hash)
+
+          # Refuse rather than overwrite (or, for a String, substring-replace) a stored value
+          raise Thor::Error, "Can't set #{dotted_key}: #{keys[0..index].join('.')} already holds a value"
+        end
+        node[keys[-1]] = value
         save_file(data)
       end
 
