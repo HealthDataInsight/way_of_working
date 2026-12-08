@@ -235,6 +235,12 @@ Once required, a subcommand becomes available:
 way_of_working init project_management
 ```
 
+The templates apply `epic` and `job-story` labels, which GitHub ignores unless they already exist in the repository. The feature's [GitHub audit](#audit) rule checks for them, and `--fix` creates any that are missing:
+
+```bash
+way_of_working exec audit_github --rule project_management/card_epic_job_story --fix
+```
+
 #### Pull Request Template
 
 A consistent pull request template standardises PR submissions, giving reviewers the context they need, improving review efficiency, and keeping a searchable project history.

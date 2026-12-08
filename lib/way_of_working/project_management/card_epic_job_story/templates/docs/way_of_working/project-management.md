@@ -39,3 +39,9 @@ To add the project management templates to your project, run the following at th
 ```bash
 way_of_working init project_management
 ```
+
+The issue templates apply the `epic` and `job-story` labels, but GitHub only applies labels that already exist in the repository. If you use the GitHub audit, it checks for them and creates any that are missing when run with `--fix`:
+
+```bash
+way_of_working exec audit_github --rule project_management/card_epic_job_story --fix
+```
