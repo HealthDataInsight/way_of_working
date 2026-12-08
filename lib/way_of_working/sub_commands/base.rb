@@ -19,6 +19,8 @@ module WayOfWorking
       # wrapper command, so they're missing from help. See:
       # https://github.com/rails/thor/issues/661
       def self.register(klass, subcommand_name, usage, description, options = {})
+        # Without these, Thor silently ignores --pretend, --force, --skip and --quiet
+        klass.add_runtime_options! if klass <= Thor::Actions
         super
         commands[subcommand_name].options = klass.class_options if klass <= Thor::Group
       end
