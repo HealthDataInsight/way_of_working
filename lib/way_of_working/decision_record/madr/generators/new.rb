@@ -28,7 +28,8 @@ module WayOfWorking
           def invoke_decision_record_file
             @decision_date = Date.today.strftime('%Y-%m-%d')
             @index = next_decision_number.to_i
-            @title = name
+            # Thor reads the template as binary, so a UTF-8 title would not concatenate
+            @title = name.b
 
             # from https://raw.githubusercontent.com/adr/madr/3.0.0/template/adr-template.md
             template 'docs/decisions/adr-template.md',

@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Decision Record:** `way_of_working new decision_record` no longer crashes when the title has non-ASCII letters, such as "Café Über".
 - **Plugins:** a `way_of_working-*` gem whose `plugin.rb` fails to load (e.g. it has no `plugin.rb`, or its dependencies conflict) is now skipped with a warning, instead of stopping `require 'way_of_working'` and every CLI command.
 - **Config:** `way_of_working config set` now refuses, with a clear error, to set a key under one that already holds a value (e.g. `code_of_conduct.contact_method.x` when `code_of_conduct.contact_method` is set). Before, it crashed, or silently changed the stored value. It also refuses to overwrite a config file that isn't key/value pairs.
 - **Rake tasks:** `require 'way_of_working/tasks'` no longer aborts a project's Rakefile when the project doesn't have `ndr_dev_support` or `rubocop`. It skips those tasks with a warning. `audit:gems` uses `rainbow` instead of the undeclared `highline`.
