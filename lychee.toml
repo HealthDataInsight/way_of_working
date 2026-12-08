@@ -16,4 +16,6 @@ exclude = [
   "^https://megalinter\\.io/",
   # The madr generator writes docs/decisions/adr-template.md from adr-template.md.tt.
   "^file://.*/lib/way_of_working/decision_record/madr/templates/docs/decisions/adr-template\\.md$",
+  # The pull request guidelines expect the Code of Conduct feature to be installed too.
+  "^file://.*/lib/way_of_working/pull_request_template/hdi/templates/docs/way_of_working/code-of-conduct\\.md$",
 ]

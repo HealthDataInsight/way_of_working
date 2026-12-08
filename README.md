@@ -252,6 +252,8 @@ Once required, a subcommand becomes available:
 way_of_working init pull_request_template
 ```
 
+The guidelines link to `docs/way_of_working/code-of-conduct.md`, which the [Code of Conduct](#code-of-conduct) feature generates, so install that feature as well.
+
 #### Versioning
 
 A shared versioning standard makes software changes clear to communicate and releases predictable to manage across projects, so consumers can reason about compatibility at a glance.
