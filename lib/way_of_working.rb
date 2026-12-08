@@ -27,6 +27,7 @@ loader.ignore("#{__dir__}/way_of_working/**/github_audit_rule.rb")
   code_of_conduct/contributor_covenant
   decision_record/madr
   inclusive_language/alex
+  project_management/card_epic_job_story
   pull_request_template/hdi
   versioning/semver
 ].each { |feature| loader.ignore(File.expand_path("way_of_working/#{feature}.rb", __dir__)) }
@@ -35,12 +36,19 @@ loader.setup
 # This is the namespace for everything associated with the Way of Working
 module WayOfWorking
   class Error < StandardError; end
+
+  # Requires the plugin.rb of every installed way_of_working-* gem. Under Bundler that's
+  # the gems in the bundle; without Bundler it's every gem installed on the machine (see
+  # the README's Plugins section). A plugin that fails to load is skipped with a warning,
+  # so one broken or unrelated gem can't stop way_of_working loading.
+  def self.load_plugins(gemspecs = Gem::Specification)
+    # uniq: several versions of a gem may be installed at once
+    gemspecs.map(&:name).grep(/\Away_of_working-/).uniq.each do |name|
+      require "#{name.tr('-', '/')}/plugin"
+    rescue LoadError => e
+      warn "way_of_working: skipped plugin #{name} (#{e.message})"
+    end
+  end
 end
 
-# Automatically load way_of_working plugins.
-Gem::Specification.
-  select { |gemspec| gemspec.name =~ /\Away_of_working-/ }.
-  collect(&:name).uniq. # multiple versions of a single gem may be installed at once
-  each do |name|
-  require "#{name.gsub('-', '/')}/plugin"
-end
+WayOfWorking.load_plugins

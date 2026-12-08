@@ -192,4 +192,4 @@ or over-fetching impacts performance.
 [wow]: https://github.com/HealthDataInsight/way_of_working
 [gds-way]: https://gds-way.digital.cabinet-office.gov.uk/standards/architecture-decisions.html
 [gh-pr]: https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests
-[wow-cli]: ../cli.md
+[wow-cli]: https://github.com/HealthDataInsight/way_of_working#usage

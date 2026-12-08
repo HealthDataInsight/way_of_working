@@ -51,6 +51,36 @@ module WayOfWorking
               assert_match("date: #{Date.today.strftime('%Y-%m-%d')}", content)
             end
           end
+
+          test 'title cannot write outside docs/decisions' do
+            run_generator ['../../../../../tmp/pwned']
+
+            assert_file 'docs/decisions/0000-tmp-pwned.md'
+            assert_equal ['0000-tmp-pwned.md'], Dir.children(destination_root.join('docs/decisions'))
+          end
+
+          test 'slash in a title stays in the filename, not a subdirectory' do
+            run_generator ['Use HTTP/2 for the API']
+
+            assert_file 'docs/decisions/0000-use-http-2-for-the-api.md' do |content|
+              assert_match('# Use HTTP/2 for the API', content)
+            end
+          end
+
+          test 'title cannot call generator methods through Thor %method% expansion' do
+            New.any_instance.expects(:abort).never
+
+            run_generator ['%abort% plan']
+
+            assert_file 'docs/decisions/0000-abort-plan.md'
+          end
+
+          test 'title with no letters or digits is rejected' do
+            err = capture(:stderr) { run_generator ['../%/'] }
+
+            assert_match(/has no letters or digits/, err)
+            assert_no_directory 'docs/decisions'
+          end
         end
       end
     end
