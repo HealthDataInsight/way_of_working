@@ -155,38 +155,16 @@ module WayOfWorking
             failing_rule = stub(status: :failed, tags: [:way_of_working], name: 'Some Rule', errors: ['boom'])
             failing_rule.expects(:fix!).returns(:skipped)
             Rules::Registry.stubs(:id_for).returns('some/rule')
-            mock_repo = stub(name: 'test_repo', archived?: false, description: 'desc', language: 'Ruby', topics: [],
-                             private?: false)
-            mock_auditor = mock
-            mock_auditor.stubs(:repositories).returns([mock_repo])
-            mock_auditor.stubs(:audit).yields(failing_rule)
-            Auditor.stubs(:new).returns(mock_auditor)
 
-            generator = generator_class.new([], { fix: true }, {})
-            generator.instance_variable_set(:@github_token, 'test_token')
-            generator.instance_variable_set(:@github_organisation, 'test_org')
-            generator.prep_audit
-
-            capture(:stdout) { generator.run_audit }
+            audit_output({ fix: true }, failing_rule)
           end
 
           test 'run_audit does not call fix! on a failed rule when the fix option is not set' do
             failing_rule = stub(status: :failed, tags: [:way_of_working], name: 'Some Rule', errors: ['boom'])
             failing_rule.expects(:fix!).never
             Rules::Registry.stubs(:id_for).returns('some/rule')
-            mock_repo = stub(name: 'test_repo', archived?: false, description: 'desc', language: 'Ruby', topics: [],
-                             private?: false)
-            mock_auditor = mock
-            mock_auditor.stubs(:repositories).returns([mock_repo])
-            mock_auditor.stubs(:audit).yields(failing_rule)
-            Auditor.stubs(:new).returns(mock_auditor)
 
-            generator = generator_class.new([], {}, {})
-            generator.instance_variable_set(:@github_token, 'test_token')
-            generator.instance_variable_set(:@github_organisation, 'test_org')
-            generator.prep_audit
-
-            capture(:stdout) { generator.run_audit }
+            audit_output({}, failing_rule)
           end
 
           test 'attempt_fix reports nothing for skipped, not_needed or bare unsupported results' do

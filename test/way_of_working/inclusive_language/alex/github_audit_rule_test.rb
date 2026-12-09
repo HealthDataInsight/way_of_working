@@ -3,13 +3,18 @@
 require 'test_helper'
 require 'octokit'
 require 'way_of_working/inclusive_language/alex/github_audit_rule'
+require 'way_of_working/audit/github/rules/fixable_via_init_generator_test'
 
 module WayOfWorking
   module InclusiveLanguage
     module Alex
       # Registration is covered by test/way_of_working/github_audit_rules_test.rb.
       class GithubAuditRuleTest < Minitest::Test
+        include Audit::Github::Rules::FixableViaInitGeneratorTest
+
         BADGE = '[![Inclusive Language](https://github.com/org/repo/actions/workflows/inclusive-language.yml/badge.svg)]'
+
+        test_fix_via_init_generator rule_class: GithubAuditRule, generator: Generators::Init, path: '.alexrc'
 
         def test_passes_when_files_match_templates
           rule = audit
@@ -37,20 +42,6 @@ module WayOfWorking
           rule = audit('.alexrc' => "#{File.read(GithubAuditRule.source_root.join('.alexrc')).gsub("\n", "\r\n")}\n\n")
 
           assert_equal :passed, rule.status, rule.errors
-        end
-
-        def test_the_rule_is_fixable_via_a_pull_request
-          rule = GithubAuditRule.new(mock, 'rule', stub(full_name: 'org/repo'), mock)
-
-          assert rule.fixable?
-          assert_equal :pr, rule.fix_kind
-        end
-
-        def test_fix_file_contents_delegates_to_the_init_generator
-          rule = GithubAuditRule.new(mock, 'rule', stub(full_name: 'org/repo'), mock)
-          rule.expects(:run_init_generator).with(Generators::Init).returns('.alexrc' => 'content')
-
-          assert_equal({ '.alexrc' => 'content' }, rule.send(:fix_file_contents))
         end
 
         private
