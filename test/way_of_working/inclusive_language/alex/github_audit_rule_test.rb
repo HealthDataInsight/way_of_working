@@ -3,13 +3,18 @@
 require 'test_helper'
 require 'octokit'
 require 'way_of_working/inclusive_language/alex/github_audit_rule'
+require 'way_of_working/audit/github/rules/fixable_via_init_generator_test'
 
 module WayOfWorking
   module InclusiveLanguage
     module Alex
       # Registration is covered by test/way_of_working/github_audit_rules_test.rb.
       class GithubAuditRuleTest < Minitest::Test
+        include Audit::Github::Rules::FixableViaInitGeneratorTest
+
         BADGE = '[![Inclusive Language](https://github.com/org/repo/actions/workflows/inclusive-language.yml/badge.svg)]'
+
+        test_fix_via_init_generator rule_class: GithubAuditRule, generator: Generators::Init, path: '.alexrc'
 
         def test_passes_when_files_match_templates
           rule = audit

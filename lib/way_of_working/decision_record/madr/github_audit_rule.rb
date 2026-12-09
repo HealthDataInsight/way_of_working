@@ -27,6 +27,20 @@ module WayOfWorking
 
           @errors << 'No 0000-use-markdown-any-decision-records.md Decision Record found'
         end
+
+        def fixable?
+          true
+        end
+
+        def fix_kind
+          :pr
+        end
+
+        private
+
+        def fix_file_contents
+          run_init_generator(Generators::Init)
+        end
       end
 
       ::WayOfWorking::Audit::Github::Rules::Registry.register(

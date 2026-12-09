@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Project Management:** Epic and Job Story GitHub issue templates and project management documentation, ported from the `way_of_working-project_management-card_epic_job_story` plugin. Opt in with `require 'way_of_working/project_management/card_epic_job_story'`, then run `way_of_working init project_management`. Its GitHub audit rule also checks for the `epic` and `job-story` labels the templates apply, and creates them with `--fix`.
 - **GitHub Audit:** plugin rules can call `repo_file_matches_source_file?(path)` to check a file is exactly the template, ignoring line endings and blank space at the end.
 - **GitHub Audit:** `source_root` is now inherited, so a plugin's shared base rule class can set it for all its rules.
+- **GitHub Audit:** Code of Conduct, Decision Records, Pull Request Template, Versioning and README Badge can now be fixed with `--fix`, like Inclusive Language.
 
 ### Changed
 
@@ -65,6 +66,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Audit:** built-in GitHub audit rules can now use `--fix` to open a pull request fixing a failing rule, instead of only reporting it, by re-running the feature's `init` generator against a scratch clone. Inclusive Language is the first rule wired up this way; Keep a Changelog needs a local checkout instead, since it reads git history.
 - **Inclusive Language:** the GitHub audit rule now checks that the workflow, `.alexignore`, `.alexrc` and documentation files match the templates, instead of only checking for a workflow named "Inclusive Language".
 - **Code of Conduct:** upgraded Contributor Covenant 2.1 → 3 in place; `code_of_conduct/contributor_covenant` now generates v3 and v2.1 is no longer available. The GitHub audit rule now fails repos still on an older version.
 

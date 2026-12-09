@@ -12,6 +12,9 @@ module WayOfWorking
       module Generators
         # This generator runs the github audit
         class Exec < Thor::Group
+          include RuleSelection
+          include Reporting
+
           class_option :all, type: :boolean, default: false,
                              desc: 'Audit all repositories in the organisation (not just this repo)'
 
@@ -158,35 +161,6 @@ module WayOfWorking
           end
 
           private
-
-          # Maps each registered rule's ID to its display name and tags.
-          # ponytail: allocate skips initialize (which needs a repo), so tags must not depend on instance state
-          def rule_catalogue
-            @rule_catalogue ||= Array(Rules::Registry.rules).to_h do |name, klass|
-              [Rules::Registry.id_for(klass, name), [name, klass.allocate.tags]]
-            end
-          end
-
-          # ponytail: rules are still built for every repo, only status (the API calls) is skipped
-          def rule_selected?(rule, id)
-            (options[:rule].nil? || options[:rule].include?(id)) &&
-              (options[:tag].nil? || rule.tags.map(&:to_s).intersect?(options[:tag]))
-          end
-
-          def report(rule, id)
-            @rules_checked += 1
-            case rule.status
-            when :not_applicable
-              # Do nothing
-            when :passed
-              say "  ✅ #{rule.tags.inspect} Passed #{rule.name} (#{id})"
-            when :failed
-              say "  ❌ #{rule.tags.inspect} Failed #{rule.name} (#{id}): #{rule.errors.to_sentence}"
-              @audit_ok = false
-            else
-              abort(Rainbow("Unknown response #{rule.status.inspect}").red)
-            end
-          end
 
           def unarchived_repos(&block)
             return to_enum(__method__) unless block_given?

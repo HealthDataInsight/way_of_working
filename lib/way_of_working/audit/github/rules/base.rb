@@ -5,6 +5,7 @@
 require 'active_support'
 require 'active_support/core_ext/string/inflections'
 require 'base64'
+require_relative 'fixable'
 
 module WayOfWorking
   module Audit
@@ -12,6 +13,8 @@ module WayOfWorking
       module Rules
         # This is the base class for GitHub audit rules
         class Base
+          include Fixable
+
           # Warns plugin rule authors (on stderr, with their call site) about rule API due to go in the next MAJOR
           DEPRECATOR = ActiveSupport::Deprecation.new('3.0', 'way_of_working')
 

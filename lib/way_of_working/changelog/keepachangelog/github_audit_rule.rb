@@ -12,7 +12,29 @@ module WayOfWorking
           @errors << 'No Keep a Changelog CHANGELOG.md found' unless keep_a_changelog_found?
         end
 
+        # The changelog is generated from this repo's full git tag/commit history (see
+        # Generators::Init, which reads it via `Git.open('.')`), so this can only be fixed
+        # when the working directory is a full local checkout of the repo being audited —
+        # a scratch clone wouldn't have that history, and --all may be auditing repos
+        # other than (or as well as) the one the command was run from.
+        def fixable?
+          local_checkout?
+        end
+
+        def fix_kind
+          :pr
+        end
+
+        def unsupported_reason
+          'Run `way_of_working init changelog` locally against a full clone of this ' \
+            'repository (it reads git tag history), then open a pull request with the result.'
+        end
+
         private
+
+        def fix_file_contents
+          run_init_generator_locally(Generators::Init)
+        end
 
         def keep_a_changelog_found?
           response = @client.contents(@repo_name, path: 'CHANGELOG.md')

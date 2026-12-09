@@ -151,6 +151,59 @@ module WayOfWorking
             assert_equal ['public_with_topic'], repository_names(generator)
           end
 
+          test 'run_audit calls fix! on a failed rule when the fix option is set' do
+            failing_rule = stub(status: :failed, tags: [:way_of_working], name: 'Some Rule', errors: ['boom'])
+            failing_rule.expects(:fix!).returns(:skipped)
+            Rules::Registry.stubs(:id_for).returns('some/rule')
+
+            audit_output({ fix: true }, failing_rule)
+          end
+
+          test 'run_audit does not call fix! on a failed rule when the fix option is not set' do
+            failing_rule = stub(status: :failed, tags: [:way_of_working], name: 'Some Rule', errors: ['boom'])
+            failing_rule.expects(:fix!).never
+            Rules::Registry.stubs(:id_for).returns('some/rule')
+
+            audit_output({}, failing_rule)
+          end
+
+          test 'attempt_fix reports nothing for skipped, not_needed or bare unsupported results' do
+            generator = generator_class.new([], {}, {})
+
+            %i[skipped not_needed unsupported].each do |result|
+              rule = stub(fix!: result)
+              output = capture(:stdout) { generator.send(:attempt_fix, rule) }
+              assert_empty output
+            end
+          end
+
+          test 'attempt_fix reports an already-open pull request' do
+            generator = generator_class.new([], {}, {})
+            rule = stub(fix!: :pr_already_open)
+
+            output = capture(:stdout) { generator.send(:attempt_fix, rule) }
+
+            assert_match(/already pending in an open pull request/, output)
+          end
+
+          test 'attempt_fix reports the reason when a rule declines to fix with one' do
+            generator = generator_class.new([], {}, {})
+            rule = stub(fix!: [:unsupported, 'run it locally instead'])
+
+            output = capture(:stdout) { generator.send(:attempt_fix, rule) }
+
+            assert_match(/run it locally instead/, output)
+          end
+
+          test 'attempt_fix reports the opened pull request url' do
+            generator = generator_class.new([], {}, {})
+            rule = stub(fix!: [:pr_opened, 'https://github.com/org/repo/pull/1'])
+
+            output = capture(:stdout) { generator.send(:attempt_fix, rule) }
+
+            assert_match(%r{Opened pull request: https://github.com/org/repo/pull/1}, output)
+          end
+
           test 'combines name, topic and public filters when all are specified' do
             generator = prepped_generator({ all: true, name: ['structured_store'], topic: 'way-of-working',
                                             public: true },
