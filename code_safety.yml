@@ -74,8 +74,8 @@ file safety:
     safe_revision: f45978a11633b5cfe794ee8fd11b3e0135a99586
   CHANGELOG.md:
     comments:
-    reviewed_by: timgentry
-    safe_revision: 4e3bb2a21b7432ba857a5a4e57de97c6ca6c269e
+    reviewed_by: shilpigoeldev
+    safe_revision: 1c4ef0cee3b6dfbda1bb64e63264c4a044bc44af
   CLAUDE.md:
     comments:
     reviewed_by: timgentry
@@ -98,8 +98,8 @@ file safety:
     safe_revision: 50f34ef4f776c94ead81d272a7ae94b6048dcb03
   README.md:
     comments:
-    reviewed_by: timgentry
-    safe_revision: 4e3bb2a21b7432ba857a5a4e57de97c6ca6c269e
+    reviewed_by: shilpigoeldev
+    safe_revision: 1c4ef0cee3b6dfbda1bb64e63264c4a044bc44af
   Rakefile:
     comments:
     reviewed_by: brian.shand
@@ -146,8 +146,8 @@ file safety:
     safe_revision: 7b79ed285cc87a875d20075f165137ba77dc800d
   docs/way_of_working/readme-badges.md:
     comments:
-    reviewed_by: timgentry
-    safe_revision: 4e3bb2a21b7432ba857a5a4e57de97c6ca6c269e
+    reviewed_by: shilpigoeldev
+    safe_revision: 1c4ef0cee3b6dfbda1bb64e63264c4a044bc44af
   exe/way_of_working:
     comments:
     reviewed_by: timgentry
@@ -426,8 +426,8 @@ file safety:
     safe_revision: 36a8a817e7fd4a78a821529d4823c00a7d80ec17
   lib/way_of_working/version.rb:
     comments:
-    reviewed_by: timgentry
-    safe_revision: 4e3bb2a21b7432ba857a5a4e57de97c6ca6c269e
+    reviewed_by: shilpigoeldev
+    safe_revision: 1c4ef0cee3b6dfbda1bb64e63264c4a044bc44af
   lib/way_of_working/versioning/semver.rb:
     comments:
     reviewed_by: timgentry
