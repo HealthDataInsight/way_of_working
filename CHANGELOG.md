@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **GitHub Audit:** `audit_github` no longer crashes on GitHub remotes without a `.git` suffix. It also reads SSH remotes, and with `--all` or `--name` it no longer needs this checkout to have a GitHub remote.
 - **Decision Records:** the generated `docs/way_of_working/decision-records.md` links "Way of Working CLI" to the gem's usage docs. It linked to `docs/cli.md`, which isn't generated.
 - **CLI:** `init` and `new` commands, including `init all`, now accept `--pretend`, `--force`, `--skip` and `--quiet`, so `--pretend` no longer writes files. `init code_of_conduct --pretend` also no longer offers to save the contact method.
+- **Inclusive Language:** `way_of_working exec inclusive_language` now tells you to install Node.js when `npx` is missing.
 - **GitHub Audit:** a GitHub API error while auditing a repo (e.g. a 403) fails that repo and the audit continues, instead of aborting the whole run. Hitting the rate limit stops the audit with a clear message. Each file is fetched once per rule, which cuts API calls.
 
 - **Changelog:** the generated `### Change` heading is now `### Changed`, as Keep a Changelog specifies.

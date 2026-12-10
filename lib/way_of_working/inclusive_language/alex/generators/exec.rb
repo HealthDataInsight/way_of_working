@@ -30,6 +30,10 @@ module WayOfWorking
             say(Rainbow("\nRunning alex...").yellow)
 
             @alex_ok = run_alex(command)
+            # system returns nil when the command cannot be run at all
+            return unless @alex_ok.nil?
+
+            abort(Rainbow("\nCould not run npx. Install Node.js (https://nodejs.org) and try again.").red)
           end
 
           def run_last

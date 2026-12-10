@@ -32,6 +32,20 @@ module WayOfWorking
             end
             assert_equal 'Inclusive language tests failed!', stderr.strip
           end
+
+          test 'generator aborts with a clear message if npx is missing' do
+            Rainbow.enabled = false
+
+            # system returns nil when the command is not found
+            generator_class.any_instance.stubs(:run_alex).returns(nil)
+
+            stderr = capture(:stderr) do
+              assert_raise ::SystemExit do
+                run_generator
+              end
+            end
+            assert_equal 'Could not run npx. Install Node.js (https://nodejs.org) and try again.', stderr.strip
+          end
         end
       end
     end

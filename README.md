@@ -218,6 +218,8 @@ way_of_working init inclusive_language
 way_of_working exec inclusive_language
 ```
 
+`exec inclusive_language` runs alex with `npx`, so it needs [Node.js](https://nodejs.org).
+
 #### Project Management
 
 Breaking work down consistently, from large Epics into small Job Stories, makes it easier to plan, estimate and track progress, and lets anyone pick up an issue and understand who it is for and why it matters.
