@@ -11,7 +11,7 @@ Moreover, badges can help foster a sense of openness and reliability within the 
 
 Our badge "panel" is a set of predefined HTML comments that top and tail Way of Working badges in the README, so that other generators within the framework can automatically find the panel and add their badge(s) to it.
 
-![Way of Working Badge](https://img.shields.io/badge/Way_of_Working-v2.2.0-%238169e3?labelColor=black)
+![Way of Working Badge](https://img.shields.io/badge/Way_of_Working-v2.3.0-%238169e3?labelColor=black)
 
 We have created a Way of Working badge to identify at a glance that a project has adopted the Way of Working.
 
