@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-10
+
 ### Added
 
 - **Project Management:** Epic and Job Story GitHub issue templates and project management documentation, ported from the `way_of_working-project_management-card_epic_job_story` plugin. Opt in with `require 'way_of_working/project_management/card_epic_job_story'`, then run `way_of_working init project_management`. Its GitHub audit rule also checks for the `epic` and `job-story` labels the templates apply, and creates them with `--fix`.
@@ -38,9 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **CLI:** `init` and `new` commands, including `init all`, now accept `--pretend`, `--force`, `--skip` and `--quiet`, so `--pretend` no longer writes files. `init code_of_conduct --pretend` also no longer offers to save the contact method.
 - **Inclusive Language:** `way_of_working exec inclusive_language` now tells you to install Node.js when `npx` is missing.
 - **GitHub Audit:** a GitHub API error while auditing a repo (e.g. a 403) fails that repo and the audit continues, instead of aborting the whole run. Hitting the rate limit stops the audit with a clear message. Each file is fetched once per rule, which cuts API calls.
-
 - **Changelog:** the generated `### Change` heading is now `### Changed`, as Keep a Changelog specifies.
-
 - **Changelog:** `way_of_working init changelog` no longer crashes with "Tag versions are not incremental over time" when a release candidate and its release share a commit, or a backported patch was tagged after a newer version. Releases are now ordered by version, not tag date, and pre-release tags (e.g. `v1.0.0-rc.1`) are left out.
 
 ### Security
@@ -148,7 +148,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Corrected use of relative paths in the rubocop config file
 
-[unreleased]: https://github.com/HealthDataInsight/way_of_working/compare/v2.2.0...HEAD
+[unreleased]: https://github.com/HealthDataInsight/way_of_working/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/HealthDataInsight/way_of_working/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/HealthDataInsight/way_of_working/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/HealthDataInsight/way_of_working/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/HealthDataInsight/way_of_working/compare/v2.0.0...v2.0.1
